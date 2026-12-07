@@ -21,7 +21,7 @@ It runs entirely in the browser. There is no backend and no build step, and work
 
 ### File format
 
-The industry has no standard format for integration matrices (also called N² charts or interface catalogues). The closest standard is ArchiMate's exchange format, but it is XML, it is about architecture, and it is clumsy to round-trip. So the native format is a small JSON file, documented in [`docs/integration-matrix.schema.json`](docs/integration-matrix.schema.json):
+The industry has no standard format for integration matrices (also called N² charts or interface catalogues). The closest standard is ArchiMate's exchange format, but it is XML, it is about architecture, and it is clumsy to round-trip. So the native format is a small JSON file, documented in [`public/integration-matrix.schema.json`](public/integration-matrix.schema.json) (served at `/integration-matrix.schema.json`):
 
 ```json
 {
@@ -42,6 +42,14 @@ The industry has no standard format for integration matrices (also called N² ch
   ]
 }
 ```
+
+### Generating the JSON with AI
+
+[`public/skills/integration-matrix/SKILL.md`](public/skills/integration-matrix/SKILL.md) is an [Agent Skill](https://agentskills.io) that tells an AI assistant how to turn workshop notes, transcripts or interface spreadsheets into a file the tool can import. It is served with the app at `/skills/integration-matrix/SKILL.md` and linked in the footer.
+
+- **Any chat assistant:** paste the skill's URL or contents into the conversation together with your notes, and ask for the integration matrix JSON.
+- **Claude Code:** save it as `~/.claude/skills/integration-matrix/SKILL.md`, e.g. `curl -o ~/.claude/skills/integration-matrix/SKILL.md --create-dirs https://<your-deployment>/skills/integration-matrix/SKILL.md`.
+- **Claude apps:** zip the `integration-matrix` folder and upload it under Settings → Capabilities → Skills.
 
 ## Running it
 

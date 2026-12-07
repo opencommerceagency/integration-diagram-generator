@@ -7,5 +7,9 @@
 		Referrer-Policy "no-referrer"
 		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"
 	}
+	@md path *.md
+	header @md Content-Type "text/markdown; charset=utf-8"
+	@public path *.md *.json
+	header @public Access-Control-Allow-Origin "*"
 	file_server
 }
