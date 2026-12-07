@@ -312,32 +312,8 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
 }
 .site-footer a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .site-footer a:hover { text-decoration-thickness: 2px; }
-.print-head, .print-only { display: none; }
-/* PDF report (Export → PDF report, or the browser's own print): all three views, one per page. */
-@page { size: A4 landscape; margin: 12mm; }
 @media print {
-  html, body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .topbar { padding: 0 0 6mm; }
-  .topbar .meta, .topbar .actions, .tabs, .site-footer, .apps-panel, .hint, .chord-controls, #statsChord,
-  .list-controls, .ranking .panel-foot, .tooltip, dialog, .toast { display: none !important; }
-  main { padding: 0; }
-  main > section[hidden] { display: block !important; }
-  main > section + section { break-before: page; }
-  .print-head { display: block; margin-bottom: 6mm; }
-  .print-head h1 { font-size: 28px; line-height: 32px; font-weight: 400; margin: 0; }
-  .print-head p { margin: 2px 0 0; color: var(--text-2); }
-  .print-only { display: block; font-size: 20px; margin: 0 0 4mm; }
-  .print-only small { font-size: 12px; color: var(--text-2); margin-left: 8px; }
-  .matrix-layout { display: block; }
-  .matrix-scroll, .table-wrap { overflow: visible; max-height: none; }
-  .matrix th, .matrix td { position: static !important; }
-  .stats { margin-bottom: 4mm; }
-  .stat b { font-size: 28px; line-height: 32px; }
-  .chord-layout { grid-template-columns: 170mm minmax(0, 1fr); gap: 8mm; }
-  .chord-figure { border: 0; padding: 0; }
-  #chord { width: 170mm; height: 170mm; max-height: none; }
-  .data-table thead th { position: static; }
-  .data-table tr { break-inside: avoid; }
+  .topbar .actions, .tabs, .chord-controls, .apps-panel { display: none !important; }
 }
 </style>
 </head>
@@ -362,7 +338,6 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
       <div class="menu-pop">
         <button type="button" data-export="json">JSON<small>Full workshop, can be imported again</small></button>
         <button type="button" data-export="archimate">ArchiMate exchange (XML)<small>Open Group format for Archi, BiZZdesign, Sparx…</small></button>
-        <button type="button" data-export="pdf">PDF report<small>Matrix, chord diagram and all data flows. Choose “Save as PDF” when the print dialog opens</small></button>
       </div>
     </details>
     <button type="button" class="icon" id="btnTheme" title="Theme: auto" aria-label="Toggle colour theme">◐</button>
@@ -376,9 +351,7 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
 </nav>
 
 <main>
-  <div class="print-head" id="printHead" aria-hidden="true"></div>
   <section id="tab-matrix" role="tabpanel" aria-labelledby="tabbtn-matrix">
-    <h2 class="print-only">Integration matrix <small>Rows send, columns receive</small></h2>
     <div class="matrix-layout">
       <aside class="panel apps-panel">
         <div class="apps-head">
@@ -408,7 +381,6 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
   </section>
 
   <section id="tab-chord" role="tabpanel" aria-labelledby="tabbtn-chord" hidden>
-    <h2 class="print-only">Chord diagram <small id="printWeight"></small></h2>
     <div class="stats" id="statsChord"></div>
     <div class="chord-controls">
       <label>Weight by
@@ -437,7 +409,6 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
   </section>
 
   <section id="tab-list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
-    <h2 class="print-only">All data flows <small id="printFlowCount"></small></h2>
     <div class="list-controls">
       <input type="search" id="flowSearch" placeholder="Filter by label, application, entity, field…" aria-label="Filter data flows">
       <span class="muted" id="flowCount"></span>
@@ -930,55 +901,6 @@ function renderList() {
       : `<tr><td colspan="8" class="muted">${state.flows.length ? 'No matches.' : 'No data flows yet. Click an intersection in the matrix to add one.'}</td></tr>`) +
     '</tbody>';
 }
-
-/* ---------- PDF report (print) ---------- */
-
-// Every print, whether from Export → PDF report or the browser's own print command, gets the
-// full report: all three views in light mode, list unfiltered, matrix scaled to the page width.
-let printRestore = null;
-function preparePrint() {
-  if (printRestore) return;
-  const search = $('#flowSearch');
-  printRestore = { theme: document.documentElement.dataset.theme, search: search.value, title: document.title };
-  document.documentElement.dataset.theme = 'light';
-  search.value = '';
-  hideTooltip();
-  const ws = state.workshop;
-  const date = ws.date ? new Date(`${ws.date}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  $('#printHead').innerHTML = `<h1>${esc(ws.name || 'Integration matrix')}</h1>${[ws.client, date].filter(Boolean).length ? `<p>${esc([ws.client, date].filter(Boolean).join(' · '))}</p>` : ''}`;
-  $('#printWeight').textContent = `Weighted by ${$('#weightBy').selectedOptions[0]?.textContent.toLowerCase() ?? 'data entities'}`;
-  $('#printFlowCount').textContent = `${state.flows.length} data ${state.flows.length === 1 ? 'entity' : 'entities'}`;
-  renderChord();
-  renderList();
-  const matrix = $('#matrix');
-  matrix.style.zoom = '';
-  // Fit the first page: A4 landscape minus margins is ~1030 × 700 CSS px; the title and stats take ~240.
-  const section = $('#tab-matrix');
-  const wasHidden = section.hidden;
-  section.hidden = false; // a hidden tab measures 0 × 0
-  const fit = Math.min(1, 1030 / matrix.scrollWidth, 460 / matrix.scrollHeight);
-  section.hidden = wasHidden;
-  if (fit < 1) matrix.style.zoom = String(Math.max(0.35, fit));
-  document.title = `${slug()}-report`; // default PDF file name
-}
-function restorePrint() {
-  if (!printRestore) return;
-  const { theme, search, title } = printRestore;
-  printRestore = null;
-  if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
-  $('#flowSearch').value = search;
-  $('#matrix').style.zoom = '';
-  document.title = title;
-  if (prefs.tab === 'chord') renderChord();
-  if (prefs.tab === 'list') renderList();
-}
-function exportPDF() {
-  if (!state.applications.length) { toast('Nothing to export yet.'); return; }
-  preparePrint();
-  window.print();
-}
-addEventListener('beforeprint', preparePrint);
-addEventListener('afterprint', restorePrint);
 
 function renderAll() {
   renderMeta();
@@ -1476,7 +1398,7 @@ $('#exportMenu').addEventListener('click', (e) => {
   const b = e.target.closest('[data-export]');
   if (!b) return;
   $('#exportMenu').open = false;
-  ({ json: exportJSON, archimate: exportArchiMate, pdf: exportPDF })[b.dataset.export]();
+  ({ json: exportJSON, archimate: exportArchiMate })[b.dataset.export]();
 });
 document.addEventListener('click', (e) => {
   const menu = $('#exportMenu');

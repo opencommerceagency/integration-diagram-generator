@@ -12,7 +12,6 @@ It runs entirely in the browser. There is no backend and no build step, and work
    - You can also add field mappings (`source_field -> destination_field`, or paste two spreadsheet columns), a frequency and notes.
 2. **Chord diagram**: built from the matrix. You can weight it by data entities, field mappings or connections. A ranking of the most integrated applications sits next to it. You can download the chart as SVG or PNG.
 3. **All data flows**: a flat list you can filter, handy for reviewing the matrix with the client.
-4. **PDF report**: **Export → PDF report** puts the matrix, the chord diagram and the full list of data flows in one A4 landscape PDF, one view per page. It uses the browser's print dialog: choose "Save as PDF" as the destination.
 
 ## Saving and sharing work
 
