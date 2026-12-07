@@ -90,10 +90,13 @@ h3 { font-size: 16px; line-height: 20px; font-weight: 400; margin: 0 0 10px; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
   padding: 12px 16px; background: var(--bg);
 }
-.brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
-.brand { align-items: center; gap: 14px; }
-.brand .logo { height: 13px; width: auto; display: block; }
-.brand .product { color: var(--text-2); }
+/* Brand lockup: product name, then "By" + the Open Commerce logo. Keep it together; see TRADEMARKS.md. */
+.brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.brand .product { font-size: 15px; }
+.byline { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; }
+.byline span { color: var(--text-2); }
+.byline .logo { height: 11px; width: auto; display: block; }
+.byline:hover .logo { opacity: .7; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 420px; }
 .meta input { flex: 1 1 140px; }
 .meta #wsName { flex: 2 1 220px; }
@@ -309,16 +312,40 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
 }
 .site-footer a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .site-footer a:hover { text-decoration-thickness: 2px; }
+.print-head, .print-only { display: none; }
+/* PDF report (Export → PDF report, or the browser's own print): all three views, one per page. */
+@page { size: A4 landscape; margin: 12mm; }
 @media print {
-  .topbar .actions, .tabs, .chord-controls, .apps-panel { display: none !important; }
+  html, body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .topbar { padding: 0 0 6mm; }
+  .topbar .meta, .topbar .actions, .tabs, .site-footer, .apps-panel, .hint, .chord-controls, #statsChord,
+  .list-controls, .ranking .panel-foot, .tooltip, dialog, .toast { display: none !important; }
+  main { padding: 0; }
+  main > section[hidden] { display: block !important; }
+  main > section + section { break-before: page; }
+  .print-head { display: block; margin-bottom: 6mm; }
+  .print-head h1 { font-size: 28px; line-height: 32px; font-weight: 400; margin: 0; }
+  .print-head p { margin: 2px 0 0; color: var(--text-2); }
+  .print-only { display: block; font-size: 20px; margin: 0 0 4mm; }
+  .print-only small { font-size: 12px; color: var(--text-2); margin-left: 8px; }
+  .matrix-layout { display: block; }
+  .matrix-scroll, .table-wrap { overflow: visible; max-height: none; }
+  .matrix th, .matrix td { position: static !important; }
+  .stats { margin-bottom: 4mm; }
+  .stat b { font-size: 28px; line-height: 32px; }
+  .chord-layout { grid-template-columns: 170mm minmax(0, 1fr); gap: 8mm; }
+  .chord-figure { border: 0; padding: 0; }
+  #chord { width: 170mm; height: 170mm; max-height: none; }
+  .data-table thead th { position: static; }
+  .data-table tr { break-inside: avoid; }
 }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 113 12.2" role="img" aria-label="Open Commerce" fill="currentColor"><title>Open Commerce</title><path d="M4.53,10a4.64,4.64,0,0,1-2.42-.59A4,4,0,0,1,.55,7.71,6,6,0,0,1,0,5,6.1,6.1,0,0,1,.54,2.33,3.93,3.93,0,0,1,2.08.6,4.73,4.73,0,0,1,4.53,0,4.82,4.82,0,0,1,7,.59,3.89,3.89,0,0,1,8.54,2.3,6.13,6.13,0,0,1,9.08,5a6.18,6.18,0,0,1-.53,2.69A3.92,3.92,0,0,1,7,9.42,4.75,4.75,0,0,1,4.53,10Zm0-1.44a2.64,2.64,0,0,0,2.11-.89A4.1,4.1,0,0,0,7.4,5a4.2,4.2,0,0,0-.73-2.63,2.52,2.52,0,0,0-2.14-.95,2.59,2.59,0,0,0-2.09.9A4,4,0,0,0,1.67,5,4.23,4.23,0,0,0,2.4,7.62,2.49,2.49,0,0,0,4.53,8.58Z"/><path d="M10.22,12.13V2.31h1.44l.11,1.23a2.15,2.15,0,0,1,1-1,3.08,3.08,0,0,1,1.5-.36A3.15,3.15,0,0,1,16,2.64,3,3,0,0,1,17.09,4,5,5,0,0,1,17.49,6a5,5,0,0,1-.41,2.11,3,3,0,0,1-1.14,1.38A3.08,3.08,0,0,1,14.2,10a3.15,3.15,0,0,1-1.42-.32,2.44,2.44,0,0,1-1-1v3.42Zm1.56-5.7a2.38,2.38,0,0,0,.56,1.66,2,2,0,0,0,1.52.61A1.77,1.77,0,0,0,15.36,8a3.14,3.14,0,0,0,.53-2,2.91,2.91,0,0,0-.53-1.89,1.81,1.81,0,0,0-1.49-.67,2,2,0,0,0-1.52.6,2.26,2.26,0,0,0-.57,1.63Z"/><path d="M21.94,10A3.85,3.85,0,0,1,20,9.56a3.17,3.17,0,0,1-1.3-1.34,4.44,4.44,0,0,1-.46-2.11A4.68,4.68,0,0,1,18.69,4a3.23,3.23,0,0,1,1.24-1.37,3.67,3.67,0,0,1,1.95-.49,3.62,3.62,0,0,1,1.9.48A3,3,0,0,1,25,4.1a5.33,5.33,0,0,1,.31,2.4H19.81a2.58,2.58,0,0,0,.65,1.71A2,2,0,0,0,22,8.76a2.16,2.16,0,0,0,1.29-.35,1.52,1.52,0,0,0,.61-1l1.37.34a2.65,2.65,0,0,1-1.09,1.64A3.68,3.68,0,0,1,21.94,10Zm-.08-6.64a2,2,0,0,0-1.34.48,2.43,2.43,0,0,0-.69,1.51H23.7a2.06,2.06,0,0,0-.47-1.45A1.77,1.77,0,0,0,21.86,3.38Z"/><path d="M26.33,9.89V2.31h1.43l.08,1.11a2.88,2.88,0,0,1,2.44-1.25,2.68,2.68,0,0,1,1.88.66,2.56,2.56,0,0,1,.72,2V9.89H31.33V5a1.43,1.43,0,0,0-.39-1.06,1.54,1.54,0,0,0-1.14-.39A1.92,1.92,0,0,0,28.47,4a1.76,1.76,0,0,0-.57,1.35v4.5Z"/><path d="M41.31,10a4.6,4.6,0,0,1-2.44-.61,4,4,0,0,1-1.54-1.74A6.12,6.12,0,0,1,36.8,5a5.86,5.86,0,0,1,.56-2.7A3.88,3.88,0,0,1,39,.59,4.79,4.79,0,0,1,41.37,0a5,5,0,0,1,2.11.42,3.62,3.62,0,0,1,1.44,1.17,3.89,3.89,0,0,1,.68,1.76L44,3.58A2.43,2.43,0,0,0,43.1,2a2.79,2.79,0,0,0-1.75-.54,2.53,2.53,0,0,0-2.16,1A4.26,4.26,0,0,0,38.47,5a4,4,0,0,0,.78,2.69,2.64,2.64,0,0,0,2.09.89A2.71,2.71,0,0,0,43.18,8,2.56,2.56,0,0,0,44,6.42l1.6.17a3.75,3.75,0,0,1-.72,1.87A3.81,3.81,0,0,1,43.4,9.62,5.13,5.13,0,0,1,41.31,10Z"/><path d="M50,10a3.68,3.68,0,0,1-1.94-.49,3.29,3.29,0,0,1-1.28-1.36,4.47,4.47,0,0,1-.46-2.06A4.55,4.55,0,0,1,46.82,4,3.32,3.32,0,0,1,48.1,2.66,3.68,3.68,0,0,1,50,2.17,3.61,3.61,0,0,1,52,2.66,3.39,3.39,0,0,1,53.24,4a4.51,4.51,0,0,1,.45,2.07,4.51,4.51,0,0,1-.45,2.07A3.36,3.36,0,0,1,52,9.53,3.61,3.61,0,0,1,50,10Zm0-1.31A1.86,1.86,0,0,0,51.58,8a3.07,3.07,0,0,0,.55-1.94,3,3,0,0,0-.55-1.92,2.07,2.07,0,0,0-3.09,0,3,3,0,0,0-.56,1.92A3,3,0,0,0,48.48,8,1.91,1.91,0,0,0,50,8.71Z"/><path d="M54.82,9.89V2.31h1.41l.1,1.16a2.45,2.45,0,0,1,1-1,2.68,2.68,0,0,1,1.26-.32A2.55,2.55,0,0,1,60,2.55a2.16,2.16,0,0,1,.9,1.12,2.55,2.55,0,0,1,1-1.11,2.79,2.79,0,0,1,1.45-.39,2.46,2.46,0,0,1,1.88.71,2.65,2.65,0,0,1,.65,1.88V9.89H64.27V5.07A1.67,1.67,0,0,0,63.92,4a1.26,1.26,0,0,0-1-.4,1.75,1.75,0,0,0-1.3.52,2,2,0,0,0-.51,1.45V9.89H59.54V5.16A1.92,1.92,0,0,0,59.21,4a1.21,1.21,0,0,0-1-.45,1.64,1.64,0,0,0-1.29.54,2,2,0,0,0-.49,1.38V9.89Z"/><path d="M67.35,9.89V2.31h1.4l.11,1.16a2.45,2.45,0,0,1,1-1,2.65,2.65,0,0,1,1.26-.32,2.55,2.55,0,0,1,1.38.38,2.21,2.21,0,0,1,.9,1.12,2.43,2.43,0,0,1,1-1.11,2.79,2.79,0,0,1,1.45-.39,2.46,2.46,0,0,1,1.88.71,2.65,2.65,0,0,1,.65,1.88V9.89H76.79V5.07A1.67,1.67,0,0,0,76.45,4a1.26,1.26,0,0,0-1-.4,1.79,1.79,0,0,0-1.31.52,2,2,0,0,0-.5,1.45V9.89H72.06V5.16A1.92,1.92,0,0,0,71.74,4a1.21,1.21,0,0,0-1-.45,1.68,1.68,0,0,0-1.3.54,2,2,0,0,0-.48,1.38V9.89Z"/><path d="M83.17,10a3.91,3.91,0,0,1-1.93-.46A3.21,3.21,0,0,1,80,8.22a4.44,4.44,0,0,1-.46-2.11A4.68,4.68,0,0,1,79.92,4a3.25,3.25,0,0,1,1.25-1.37,3.67,3.67,0,0,1,2-.49,3.62,3.62,0,0,1,1.9.48A3,3,0,0,1,86.23,4.1a5.33,5.33,0,0,1,.31,2.4H81a2.64,2.64,0,0,0,.65,1.71,2,2,0,0,0,1.5.55,2.13,2.13,0,0,0,1.28-.35,1.53,1.53,0,0,0,.62-1l1.37.34a2.67,2.67,0,0,1-1.1,1.64A3.64,3.64,0,0,1,83.17,10Zm-.08-6.64a1.94,1.94,0,0,0-1.33.48,2.43,2.43,0,0,0-.69,1.51h3.87a2.06,2.06,0,0,0-.47-1.45A1.78,1.78,0,0,0,83.09,3.38Z"/><path d="M87.57,9.89V2.31H89l.09,1.13a1.94,1.94,0,0,1,1.82-1.23,2,2,0,0,1,.63.08V3.77h-.09a1.55,1.55,0,0,0-.55-.08,1.69,1.69,0,0,0-1.21.43,1.86,1.86,0,0,0-.53,1.19V9.89Z"/><path d="M95.26,10a3.64,3.64,0,0,1-1.93-.49,3.24,3.24,0,0,1-1.27-1.37,4.39,4.39,0,0,1-.46-2.07A4.37,4.37,0,0,1,92.06,4a3.32,3.32,0,0,1,1.28-1.37,3.81,3.81,0,0,1,1.93-.48,3.38,3.38,0,0,1,2.27.72,2.89,2.89,0,0,1,1,1.91L97,5a1.5,1.5,0,0,0-.57-1.12,1.93,1.93,0,0,0-1.22-.37,1.82,1.82,0,0,0-1.5.68,2.94,2.94,0,0,0-.55,1.9A3,3,0,0,0,93.74,8a1.8,1.8,0,0,0,1.51.69,1.9,1.9,0,0,0,1.24-.39,1.62,1.62,0,0,0,.57-1.11l1.5.19a2.72,2.72,0,0,1-1.06,2A3.58,3.58,0,0,1,95.26,10Z"/><path d="M102.9,10A3.88,3.88,0,0,1,101,9.56a3.17,3.17,0,0,1-1.3-1.34,4.57,4.57,0,0,1-.46-2.11A4.68,4.68,0,0,1,99.65,4a3.23,3.23,0,0,1,1.24-1.37,4.08,4.08,0,0,1,3.86,0A3,3,0,0,1,106,4.1a5.33,5.33,0,0,1,.31,2.4h-5.49a2.64,2.64,0,0,0,.65,1.71,2,2,0,0,0,1.49.55,2.14,2.14,0,0,0,1.29-.35,1.52,1.52,0,0,0,.61-1l1.37.34a2.65,2.65,0,0,1-1.09,1.64A3.68,3.68,0,0,1,102.9,10Zm-.08-6.64a2,2,0,0,0-1.34.48,2.43,2.43,0,0,0-.69,1.51h3.88a2,2,0,0,0-.48-1.45A1.76,1.76,0,0,0,102.82,3.38Z"/><path d="M110.47,10.24a2.37,2.37,0,0,1-.88-.16A2.15,2.15,0,0,1,108.39,9a2.44,2.44,0,0,1,0-1.79,2.08,2.08,0,0,1,.49-.68,2.26,2.26,0,0,1,.71-.45,2.58,2.58,0,0,1,.88-.15,2.49,2.49,0,0,1,.87.15,2.28,2.28,0,0,1,.72.44,2,2,0,0,1,.48.69,2.13,2.13,0,0,1,.18.88,2.19,2.19,0,0,1-.18.9,2,2,0,0,1-.48.69,2.12,2.12,0,0,1-.72.44A2.28,2.28,0,0,1,110.47,10.24Zm0-.42a1.83,1.83,0,0,0,.91-.22A1.51,1.51,0,0,0,112,9a1.75,1.75,0,0,0,.24-.94,1.81,1.81,0,0,0-.23-.91,1.66,1.66,0,0,0-.64-.62,1.91,1.91,0,0,0-.91-.22,2,2,0,0,0-.92.22,1.63,1.63,0,0,0-.64.61,1.94,1.94,0,0,0,0,1.85,1.66,1.66,0,0,0,.64.62A1.87,1.87,0,0,0,110.47,9.82Zm-.82-.68V7h1a.77.77,0,0,1,.52.17.58.58,0,0,1,.18.45.51.51,0,0,1-.1.32.48.48,0,0,1-.27.21.35.35,0,0,1,.33.4V8.9c0,.11,0,.16.09.17v.07h-.53a.16.16,0,0,1,0-.11.86.86,0,0,1,0-.16V8.59a.26.26,0,0,0-.29-.27h-.44v.82ZM110.14,8h.42c.22,0,.32-.1.32-.29s-.1-.27-.32-.27h-.42Z"/></svg>
     <span class="product">Integration Matrix</span>
+    <a class="byline" href="https://opencommerce.agency" target="_blank" rel="noopener" aria-label="By Open Commerce (opens opencommerce.agency)"><span>By</span><svg class="logo" viewBox="0 0 113 12.2" aria-hidden="true" focusable="false" fill="currentColor"><path d="M4.53,10a4.64,4.64,0,0,1-2.42-.59A4,4,0,0,1,.55,7.71,6,6,0,0,1,0,5,6.1,6.1,0,0,1,.54,2.33,3.93,3.93,0,0,1,2.08.6,4.73,4.73,0,0,1,4.53,0,4.82,4.82,0,0,1,7,.59,3.89,3.89,0,0,1,8.54,2.3,6.13,6.13,0,0,1,9.08,5a6.18,6.18,0,0,1-.53,2.69A3.92,3.92,0,0,1,7,9.42,4.75,4.75,0,0,1,4.53,10Zm0-1.44a2.64,2.64,0,0,0,2.11-.89A4.1,4.1,0,0,0,7.4,5a4.2,4.2,0,0,0-.73-2.63,2.52,2.52,0,0,0-2.14-.95,2.59,2.59,0,0,0-2.09.9A4,4,0,0,0,1.67,5,4.23,4.23,0,0,0,2.4,7.62,2.49,2.49,0,0,0,4.53,8.58Z"/><path d="M10.22,12.13V2.31h1.44l.11,1.23a2.15,2.15,0,0,1,1-1,3.08,3.08,0,0,1,1.5-.36A3.15,3.15,0,0,1,16,2.64,3,3,0,0,1,17.09,4,5,5,0,0,1,17.49,6a5,5,0,0,1-.41,2.11,3,3,0,0,1-1.14,1.38A3.08,3.08,0,0,1,14.2,10a3.15,3.15,0,0,1-1.42-.32,2.44,2.44,0,0,1-1-1v3.42Zm1.56-5.7a2.38,2.38,0,0,0,.56,1.66,2,2,0,0,0,1.52.61A1.77,1.77,0,0,0,15.36,8a3.14,3.14,0,0,0,.53-2,2.91,2.91,0,0,0-.53-1.89,1.81,1.81,0,0,0-1.49-.67,2,2,0,0,0-1.52.6,2.26,2.26,0,0,0-.57,1.63Z"/><path d="M21.94,10A3.85,3.85,0,0,1,20,9.56a3.17,3.17,0,0,1-1.3-1.34,4.44,4.44,0,0,1-.46-2.11A4.68,4.68,0,0,1,18.69,4a3.23,3.23,0,0,1,1.24-1.37,3.67,3.67,0,0,1,1.95-.49,3.62,3.62,0,0,1,1.9.48A3,3,0,0,1,25,4.1a5.33,5.33,0,0,1,.31,2.4H19.81a2.58,2.58,0,0,0,.65,1.71A2,2,0,0,0,22,8.76a2.16,2.16,0,0,0,1.29-.35,1.52,1.52,0,0,0,.61-1l1.37.34a2.65,2.65,0,0,1-1.09,1.64A3.68,3.68,0,0,1,21.94,10Zm-.08-6.64a2,2,0,0,0-1.34.48,2.43,2.43,0,0,0-.69,1.51H23.7a2.06,2.06,0,0,0-.47-1.45A1.77,1.77,0,0,0,21.86,3.38Z"/><path d="M26.33,9.89V2.31h1.43l.08,1.11a2.88,2.88,0,0,1,2.44-1.25,2.68,2.68,0,0,1,1.88.66,2.56,2.56,0,0,1,.72,2V9.89H31.33V5a1.43,1.43,0,0,0-.39-1.06,1.54,1.54,0,0,0-1.14-.39A1.92,1.92,0,0,0,28.47,4a1.76,1.76,0,0,0-.57,1.35v4.5Z"/><path d="M41.31,10a4.6,4.6,0,0,1-2.44-.61,4,4,0,0,1-1.54-1.74A6.12,6.12,0,0,1,36.8,5a5.86,5.86,0,0,1,.56-2.7A3.88,3.88,0,0,1,39,.59,4.79,4.79,0,0,1,41.37,0a5,5,0,0,1,2.11.42,3.62,3.62,0,0,1,1.44,1.17,3.89,3.89,0,0,1,.68,1.76L44,3.58A2.43,2.43,0,0,0,43.1,2a2.79,2.79,0,0,0-1.75-.54,2.53,2.53,0,0,0-2.16,1A4.26,4.26,0,0,0,38.47,5a4,4,0,0,0,.78,2.69,2.64,2.64,0,0,0,2.09.89A2.71,2.71,0,0,0,43.18,8,2.56,2.56,0,0,0,44,6.42l1.6.17a3.75,3.75,0,0,1-.72,1.87A3.81,3.81,0,0,1,43.4,9.62,5.13,5.13,0,0,1,41.31,10Z"/><path d="M50,10a3.68,3.68,0,0,1-1.94-.49,3.29,3.29,0,0,1-1.28-1.36,4.47,4.47,0,0,1-.46-2.06A4.55,4.55,0,0,1,46.82,4,3.32,3.32,0,0,1,48.1,2.66,3.68,3.68,0,0,1,50,2.17,3.61,3.61,0,0,1,52,2.66,3.39,3.39,0,0,1,53.24,4a4.51,4.51,0,0,1,.45,2.07,4.51,4.51,0,0,1-.45,2.07A3.36,3.36,0,0,1,52,9.53,3.61,3.61,0,0,1,50,10Zm0-1.31A1.86,1.86,0,0,0,51.58,8a3.07,3.07,0,0,0,.55-1.94,3,3,0,0,0-.55-1.92,2.07,2.07,0,0,0-3.09,0,3,3,0,0,0-.56,1.92A3,3,0,0,0,48.48,8,1.91,1.91,0,0,0,50,8.71Z"/><path d="M54.82,9.89V2.31h1.41l.1,1.16a2.45,2.45,0,0,1,1-1,2.68,2.68,0,0,1,1.26-.32A2.55,2.55,0,0,1,60,2.55a2.16,2.16,0,0,1,.9,1.12,2.55,2.55,0,0,1,1-1.11,2.79,2.79,0,0,1,1.45-.39,2.46,2.46,0,0,1,1.88.71,2.65,2.65,0,0,1,.65,1.88V9.89H64.27V5.07A1.67,1.67,0,0,0,63.92,4a1.26,1.26,0,0,0-1-.4,1.75,1.75,0,0,0-1.3.52,2,2,0,0,0-.51,1.45V9.89H59.54V5.16A1.92,1.92,0,0,0,59.21,4a1.21,1.21,0,0,0-1-.45,1.64,1.64,0,0,0-1.29.54,2,2,0,0,0-.49,1.38V9.89Z"/><path d="M67.35,9.89V2.31h1.4l.11,1.16a2.45,2.45,0,0,1,1-1,2.65,2.65,0,0,1,1.26-.32,2.55,2.55,0,0,1,1.38.38,2.21,2.21,0,0,1,.9,1.12,2.43,2.43,0,0,1,1-1.11,2.79,2.79,0,0,1,1.45-.39,2.46,2.46,0,0,1,1.88.71,2.65,2.65,0,0,1,.65,1.88V9.89H76.79V5.07A1.67,1.67,0,0,0,76.45,4a1.26,1.26,0,0,0-1-.4,1.79,1.79,0,0,0-1.31.52,2,2,0,0,0-.5,1.45V9.89H72.06V5.16A1.92,1.92,0,0,0,71.74,4a1.21,1.21,0,0,0-1-.45,1.68,1.68,0,0,0-1.3.54,2,2,0,0,0-.48,1.38V9.89Z"/><path d="M83.17,10a3.91,3.91,0,0,1-1.93-.46A3.21,3.21,0,0,1,80,8.22a4.44,4.44,0,0,1-.46-2.11A4.68,4.68,0,0,1,79.92,4a3.25,3.25,0,0,1,1.25-1.37,3.67,3.67,0,0,1,2-.49,3.62,3.62,0,0,1,1.9.48A3,3,0,0,1,86.23,4.1a5.33,5.33,0,0,1,.31,2.4H81a2.64,2.64,0,0,0,.65,1.71,2,2,0,0,0,1.5.55,2.13,2.13,0,0,0,1.28-.35,1.53,1.53,0,0,0,.62-1l1.37.34a2.67,2.67,0,0,1-1.1,1.64A3.64,3.64,0,0,1,83.17,10Zm-.08-6.64a1.94,1.94,0,0,0-1.33.48,2.43,2.43,0,0,0-.69,1.51h3.87a2.06,2.06,0,0,0-.47-1.45A1.78,1.78,0,0,0,83.09,3.38Z"/><path d="M87.57,9.89V2.31H89l.09,1.13a1.94,1.94,0,0,1,1.82-1.23,2,2,0,0,1,.63.08V3.77h-.09a1.55,1.55,0,0,0-.55-.08,1.69,1.69,0,0,0-1.21.43,1.86,1.86,0,0,0-.53,1.19V9.89Z"/><path d="M95.26,10a3.64,3.64,0,0,1-1.93-.49,3.24,3.24,0,0,1-1.27-1.37,4.39,4.39,0,0,1-.46-2.07A4.37,4.37,0,0,1,92.06,4a3.32,3.32,0,0,1,1.28-1.37,3.81,3.81,0,0,1,1.93-.48,3.38,3.38,0,0,1,2.27.72,2.89,2.89,0,0,1,1,1.91L97,5a1.5,1.5,0,0,0-.57-1.12,1.93,1.93,0,0,0-1.22-.37,1.82,1.82,0,0,0-1.5.68,2.94,2.94,0,0,0-.55,1.9A3,3,0,0,0,93.74,8a1.8,1.8,0,0,0,1.51.69,1.9,1.9,0,0,0,1.24-.39,1.62,1.62,0,0,0,.57-1.11l1.5.19a2.72,2.72,0,0,1-1.06,2A3.58,3.58,0,0,1,95.26,10Z"/><path d="M102.9,10A3.88,3.88,0,0,1,101,9.56a3.17,3.17,0,0,1-1.3-1.34,4.57,4.57,0,0,1-.46-2.11A4.68,4.68,0,0,1,99.65,4a3.23,3.23,0,0,1,1.24-1.37,4.08,4.08,0,0,1,3.86,0A3,3,0,0,1,106,4.1a5.33,5.33,0,0,1,.31,2.4h-5.49a2.64,2.64,0,0,0,.65,1.71,2,2,0,0,0,1.49.55,2.14,2.14,0,0,0,1.29-.35,1.52,1.52,0,0,0,.61-1l1.37.34a2.65,2.65,0,0,1-1.09,1.64A3.68,3.68,0,0,1,102.9,10Zm-.08-6.64a2,2,0,0,0-1.34.48,2.43,2.43,0,0,0-.69,1.51h3.88a2,2,0,0,0-.48-1.45A1.76,1.76,0,0,0,102.82,3.38Z"/><path d="M110.47,10.24a2.37,2.37,0,0,1-.88-.16A2.15,2.15,0,0,1,108.39,9a2.44,2.44,0,0,1,0-1.79,2.08,2.08,0,0,1,.49-.68,2.26,2.26,0,0,1,.71-.45,2.58,2.58,0,0,1,.88-.15,2.49,2.49,0,0,1,.87.15,2.28,2.28,0,0,1,.72.44,2,2,0,0,1,.48.69,2.13,2.13,0,0,1,.18.88,2.19,2.19,0,0,1-.18.9,2,2,0,0,1-.48.69,2.12,2.12,0,0,1-.72.44A2.28,2.28,0,0,1,110.47,10.24Zm0-.42a1.83,1.83,0,0,0,.91-.22A1.51,1.51,0,0,0,112,9a1.75,1.75,0,0,0,.24-.94,1.81,1.81,0,0,0-.23-.91,1.66,1.66,0,0,0-.64-.62,1.91,1.91,0,0,0-.91-.22,2,2,0,0,0-.92.22,1.63,1.63,0,0,0-.64.61,1.94,1.94,0,0,0,0,1.85,1.66,1.66,0,0,0,.64.62A1.87,1.87,0,0,0,110.47,9.82Zm-.82-.68V7h1a.77.77,0,0,1,.52.17.58.58,0,0,1,.18.45.51.51,0,0,1-.1.32.48.48,0,0,1-.27.21.35.35,0,0,1,.33.4V8.9c0,.11,0,.16.09.17v.07h-.53a.16.16,0,0,1,0-.11.86.86,0,0,1,0-.16V8.59a.26.26,0,0,0-.29-.27h-.44v.82ZM110.14,8h.42c.22,0,.32-.1.32-.29s-.1-.27-.32-.27h-.42Z"/></svg></a>
   </div>
   <div class="meta">
     <input id="wsName" placeholder="Workshop name" aria-label="Workshop name">
@@ -335,6 +362,7 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
       <div class="menu-pop">
         <button type="button" data-export="json">JSON<small>Full workshop, can be imported again</small></button>
         <button type="button" data-export="archimate">ArchiMate exchange (XML)<small>Open Group format for Archi, BiZZdesign, Sparx…</small></button>
+        <button type="button" data-export="pdf">PDF report<small>Matrix, chord diagram and all data flows. Choose “Save as PDF” when the print dialog opens</small></button>
       </div>
     </details>
     <button type="button" class="icon" id="btnTheme" title="Theme: auto" aria-label="Toggle colour theme">◐</button>
@@ -348,7 +376,9 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
 </nav>
 
 <main>
+  <div class="print-head" id="printHead" aria-hidden="true"></div>
   <section id="tab-matrix" role="tabpanel" aria-labelledby="tabbtn-matrix">
+    <h2 class="print-only">Integration matrix <small>Rows send, columns receive</small></h2>
     <div class="matrix-layout">
       <aside class="panel apps-panel">
         <div class="apps-head">
@@ -378,6 +408,7 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
   </section>
 
   <section id="tab-chord" role="tabpanel" aria-labelledby="tabbtn-chord" hidden>
+    <h2 class="print-only">Chord diagram <small id="printWeight"></small></h2>
     <div class="stats" id="statsChord"></div>
     <div class="chord-controls">
       <label>Weight by
@@ -406,6 +437,7 @@ dialog::backdrop { background: rgb(21 21 21 / .5); }
   </section>
 
   <section id="tab-list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
+    <h2 class="print-only">All data flows <small id="printFlowCount"></small></h2>
     <div class="list-controls">
       <input type="search" id="flowSearch" placeholder="Filter by label, application, entity, field…" aria-label="Filter data flows">
       <span class="muted" id="flowCount"></span>
@@ -898,6 +930,55 @@ function renderList() {
       : `<tr><td colspan="8" class="muted">${state.flows.length ? 'No matches.' : 'No data flows yet. Click an intersection in the matrix to add one.'}</td></tr>`) +
     '</tbody>';
 }
+
+/* ---------- PDF report (print) ---------- */
+
+// Every print, whether from Export → PDF report or the browser's own print command, gets the
+// full report: all three views in light mode, list unfiltered, matrix scaled to the page width.
+let printRestore = null;
+function preparePrint() {
+  if (printRestore) return;
+  const search = $('#flowSearch');
+  printRestore = { theme: document.documentElement.dataset.theme, search: search.value, title: document.title };
+  document.documentElement.dataset.theme = 'light';
+  search.value = '';
+  hideTooltip();
+  const ws = state.workshop;
+  const date = ws.date ? new Date(`${ws.date}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('#printHead').innerHTML = `<h1>${esc(ws.name || 'Integration matrix')}</h1>${[ws.client, date].filter(Boolean).length ? `<p>${esc([ws.client, date].filter(Boolean).join(' · '))}</p>` : ''}`;
+  $('#printWeight').textContent = `Weighted by ${$('#weightBy').selectedOptions[0]?.textContent.toLowerCase() ?? 'data entities'}`;
+  $('#printFlowCount').textContent = `${state.flows.length} data ${state.flows.length === 1 ? 'entity' : 'entities'}`;
+  renderChord();
+  renderList();
+  const matrix = $('#matrix');
+  matrix.style.zoom = '';
+  // Fit the first page: A4 landscape minus margins is ~1030 × 700 CSS px; the title and stats take ~240.
+  const section = $('#tab-matrix');
+  const wasHidden = section.hidden;
+  section.hidden = false; // a hidden tab measures 0 × 0
+  const fit = Math.min(1, 1030 / matrix.scrollWidth, 460 / matrix.scrollHeight);
+  section.hidden = wasHidden;
+  if (fit < 1) matrix.style.zoom = String(Math.max(0.35, fit));
+  document.title = `${slug()}-report`; // default PDF file name
+}
+function restorePrint() {
+  if (!printRestore) return;
+  const { theme, search, title } = printRestore;
+  printRestore = null;
+  if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+  $('#flowSearch').value = search;
+  $('#matrix').style.zoom = '';
+  document.title = title;
+  if (prefs.tab === 'chord') renderChord();
+  if (prefs.tab === 'list') renderList();
+}
+function exportPDF() {
+  if (!state.applications.length) { toast('Nothing to export yet.'); return; }
+  preparePrint();
+  window.print();
+}
+addEventListener('beforeprint', preparePrint);
+addEventListener('afterprint', restorePrint);
 
 function renderAll() {
   renderMeta();
@@ -1395,7 +1476,7 @@ $('#exportMenu').addEventListener('click', (e) => {
   const b = e.target.closest('[data-export]');
   if (!b) return;
   $('#exportMenu').open = false;
-  ({ json: exportJSON, archimate: exportArchiMate })[b.dataset.export]();
+  ({ json: exportJSON, archimate: exportArchiMate, pdf: exportPDF })[b.dataset.export]();
 });
 document.addEventListener('click', (e) => {
   const menu = $('#exportMenu');

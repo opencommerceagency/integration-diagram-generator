@@ -1,11 +1,14 @@
-Integration Matrix
+Integration Matrix, by Open Commerce
 Copyright 2026 Open Commerce
 
-This product includes software developed at Open Commerce (https://www.opencommerce.agency/).
+This product includes Integration Matrix, software developed by Open Commerce
+(https://opencommerce.agency/).
+Source: https://github.com/opencommerceagency/integration-diagram-generator
 
 Bundled third-party assets:
 - BDO Grotesk font (public/fonts/*.woff2), Copyright (c) 2017 Lokal Container,
   licensed under the SIL Open Font License 1.1 (see public/fonts/OFL.txt).
 
 The Open Commerce name and logo are trademarks of Open Commerce and are not
-licensed under the Apache License; see the "Trademarks" section of README.md.
+licensed under the Apache License. They may be used only as the "By Open
+Commerce" credit described in TRADEMARKS.md.

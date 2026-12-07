@@ -162,6 +162,7 @@ The design is flat. The only shadows are on floating layers: dialogs (`0 30px 70
 
 ## Components
 
+- **Brand lockup:** the product name in ink, then "By" in secondary grey and the Open Commerce logo (11px high) in ink, linking to opencommerce.agency. Keep the three together and never alter the logo (see `TRADEMARKS.md`).
 - **Buttons:** primary is an ink fill with white text. Secondary is a cloud-white fill with no border, like the site's language switch. Use one primary action per view.
 - **Inputs:** underline only, with a transparent background. The underline turns ink on focus. Textareas get a full 1px square border.
 - **Tabs:** plain text in secondary grey. The active tab turns ink with a 1px ink underline.

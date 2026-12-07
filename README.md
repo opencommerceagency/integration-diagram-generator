@@ -12,6 +12,7 @@ It runs entirely in the browser. There is no backend and no build step, and work
    - You can also add field mappings (`source_field -> destination_field`, or paste two spreadsheet columns), a frequency and notes.
 2. **Chord diagram**: built from the matrix. You can weight it by data entities, field mappings or connections. A ranking of the most integrated applications sits next to it. You can download the chart as SVG or PNG.
 3. **All data flows**: a flat list you can filter, handy for reviewing the matrix with the client.
+4. **PDF report**: **Export → PDF report** puts the matrix, the chord diagram and the full list of data flows in one A4 landscape PDF, one view per page. It uses the browser's print dialog: choose "Save as PDF" as the destination.
 
 ## Saving and sharing work
 
@@ -81,10 +82,12 @@ Issues and pull requests are welcome at <https://github.com/opencommerceagency/i
 
 ## License
 
-The code is licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE).
+The code is licensed under the [Apache License 2.0](LICENSE).
+
+**Attribution is required.** If you redistribute Integration Matrix, modified or not, the Apache License requires you to keep the copyright notices, include the [LICENSE](LICENSE) and pass on the attribution notices in [NOTICE](NOTICE), which credit Open Commerce (sections 4a, 4c and 4d). Modified files must say that you changed them (section 4b).
 
 The bundled BDO Grotesk font is © 2017 Lokal Container. It is licensed under the [SIL Open Font License 1.1](public/fonts/OFL.txt).
 
 ### Trademarks
 
-"Open Commerce" and the Open Commerce logo are trademarks of Open Commerce. The Apache License does not grant permission to use them (section 6). If you fork or redistribute this project, remove the logo and name from `public/index.html` and replace them with your own.
+"Open Commerce" and the Open Commerce logo are trademarks of Open Commerce. Forks and hosted copies may keep the **"By Open Commerce"** credit in the app header, unaltered and linking to opencommerce.agency, as long as they don't suggest that Open Commerce endorses their changes. Any other use needs permission. See [TRADEMARKS.md](TRADEMARKS.md) for the details.
