@@ -1,0 +1,18 @@
+name: data-connections-workshop
+
+services:
+  web:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    # Bound to localhost only; exposed to the tailnet via `tailscale serve` (see README).
+    ports:
+      - "127.0.0.1:${PORT:-8490}:80"
+    volumes:
+      - ./public:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

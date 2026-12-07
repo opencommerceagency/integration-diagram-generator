@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:integration-matrix:schema:v1",
+  "title": "Integration matrix workshop",
+  "description": "Applications and the data entities that flow between them, as captured in a data integration workshop.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "applications",
+    "flows"
+  ],
+  "properties": {
+    "format": {
+      "const": "integration-matrix"
+    },
+    "version": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workshop": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "client": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO date (YYYY-MM-DD) or empty"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "applications": {
+      "description": "Order is significant: it is the row/column order of the matrix and the order around the chord diagram.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "description": "Free text, e.g. ERP, CRM, PIM"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "flows": {
+      "description": "One entry per data entity moving from a source application to a destination application (one matrix intersection can hold many).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "applications[].id of the sending application"
+          },
+          "target": {
+            "type": "string",
+            "description": "applications[].id of the receiving application; must differ from source"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Common name for the data, shown in the matrix and diagram, e.g. Order. If missing on import, sourceEntity is used."
+          },
+          "sourceEntity": {
+            "type": "string",
+            "description": "Entity name in the source application, e.g. Order. Defaults to label."
+          },
+          "targetEntity": {
+            "type": "string",
+            "description": "Entity name in the destination application, e.g. Sales Order. Defaults to sourceEntity."
+          },
+          "fieldMappings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "Field in the source entity; empty if destination-only"
+                },
+                "target": {
+                  "type": "string",
+                  "description": "Field in the destination entity; empty if not yet mapped"
+                }
+              }
+            }
+          },
+          "frequency": {
+            "type": "string",
+            "description": "e.g. Real-time, Near real-time, Scheduled batch"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

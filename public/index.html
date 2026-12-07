@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration Matrix</title>
+<meta name="description" content="Workshop tool: map data flows between applications and visualise them as a chord diagram.">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAIISURBVFhH7dXLS1VRFMfxjxfNLDF70HvaC2qQIBnlwIIikiZB1D8RNGrWOKIG/gkNih40MidRIPQiMLCyQU+IkgKJJEgqq9NkXdnuvHZo2vnC5cf5rbXOOfvctfeioqLif6cpN9CKI+jHJizEZ4ziKm6iyIsy+nAU29GBb3iBIVyM6znpwct4QIFJvMFU4t3C2rwwWIbBJHcq6icT7xm25IXQmzzoPLYmX6gZe3An4q+xOqtfhJGIP8YBtESsCV0Yjvg7rEiLOzAeweNpIKMZlyLvehY7E/49LM5idVqTlzybBk6GOZiaDWiPFRTYGd5SfME0NmT5Of34hLHUHI0b7k3NeTgV+QNxfSyuh7K8v1JDG7bhB+7mCQ0YDu0O7Qq9HVqaWjRDDR/xNU9owHhovRFXhr4PLU0tN/6RIjfKUsMEfmJ5/B1lWB9aX/FE6LrQ0tTisz+JLbY7T2hAX+hI6MPQMvVNWBC/GerbsEwXtydnRk94nck23Jjl5+zDr/h6M6OgI9nbJ2bnz6IZlxucGafDvx8vORctcVAVOJcHe2MVBS7E1qo3aSv2x80LvMKqrL4NDyI+hkMxyMR9umOOFHgbPfcHO2JYFPGbwgd8T7wbWJMXBktwLcmdjvp0mD2NKUuDcdyCwziIzbGySTyKcVw/hOZjVzKOO6PRn0ePXYkXq6ioqAC/AWukiK4rxhNvAAAAAElFTkSuQmCC">
+<style>
+/* Open Commerce corporate style – see DESIGN.md */
+@font-face { font-family: "BDO Grotesk"; src: url("fonts/BDOGrotesk-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "BDO Grotesk"; src: url("fonts/BDOGrotesk-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "BDO Grotesk"; src: url("fonts/BDOGrotesk-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --font: "BDO Grotesk", Arial, sans-serif;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f0f0;      /* cloud white */
+  --border: #f0f0f0;         /* hairlines */
+  --border-strong: #d6d6d6;  /* grid lines & input underlines */
+  --text: #151515;           /* cod gray */
+  --text-2: #666666;         /* dove gray */
+  --accent: #151515;
+  --accent-ink: #ffffff;
+  --accent-soft: #f0f0f0;
+  --danger: #b3261e;
+  --heat: #151515;
+  /* Autumn categorical palette (rust, ochre, spruce, wine, peach, plum, olive, slate), CVD-validated in this order */
+  --series-1: #b25634; --series-2: #ca9d42; --series-3: #158e77; --series-4: #8c3145;
+  --series-5: #d18c5d; --series-6: #814d84; --series-7: #788d3d; --series-8: #4773ab;
+  --series-neutral: #9a9a9a;
+  --radius: 0;
+  --radius-sm: 6px;
+  font-family: var(--font);
+  font-size: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #151515; --surface: #151515; --surface-2: #232323; --border: #2a2a2a; --border-strong: #3d3d3d;
+    --text: #f0f0f0; --text-2: #9a9a9a; --accent: #f0f0f0; --accent-ink: #151515; --accent-soft: #232323;
+    --danger: #f2827a; --heat: #f0f0f0;
+    --series-1: #b9553b; --series-2: #c0983a; --series-3: #2a9a82; --series-4: #a54358;
+    --series-5: #cd895a; --series-6: #935e96; --series-7: #819746; --series-8: #5682bb;
+    --series-neutral: #6f6f6f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151515; --surface: #151515; --surface-2: #232323; --border: #2a2a2a; --border-strong: #3d3d3d;
+  --text: #f0f0f0; --text-2: #9a9a9a; --accent: #f0f0f0; --accent-ink: #151515; --accent-soft: #232323;
+  --danger: #f2827a; --heat: #f0f0f0;
+  --series-1: #b9553b; --series-2: #c0983a; --series-3: #2a9a82; --series-4: #a54358;
+  --series-5: #cd895a; --series-6: #935e96; --series-7: #819746; --series-8: #5682bb;
+  --series-neutral: #6f6f6f;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 20px; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select {
+  background: transparent; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0;
+  padding: 6px 0; min-width: 0;
+}
+textarea { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 0; padding: 8px; min-width: 0; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--text); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 1px 0 0 var(--text); }
+button:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+::placeholder { color: var(--text-2); opacity: .8; }
+button, .btn {
+  background: var(--surface-2); border: 0; border-radius: var(--radius-sm); padding: 6px 12px;
+  cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+}
+button:hover, .btn:hover { background: color-mix(in oklab, var(--surface-2), var(--text) 8%); }
+button:disabled { opacity: .35; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.primary:hover { background: color-mix(in oklab, var(--accent), var(--bg) 18%); }
+button.danger { color: var(--danger); }
+button.icon { padding: 4px 8px; background: transparent; }
+button.icon:hover:not(:disabled) { background: var(--surface-2); }
+small, .muted { color: var(--text-2); }
+code { font-size: .92em; background: var(--surface-2); padding: 1px 4px; }
+h2 { font-size: 20px; line-height: 24px; font-weight: 400; margin: 0 0 14px; }
+h3 { font-size: 16px; line-height: 20px; font-weight: 400; margin: 0 0 10px; }
+
+/* Top bar */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
+  padding: 12px 16px; background: var(--bg);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.brand { align-items: center; gap: 14px; }
+.brand .logo { height: 13px; width: auto; display: block; }
+.brand .product { color: var(--text-2); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 420px; }
+.meta input { flex: 1 1 140px; }
+.meta #wsName { flex: 2 1 220px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.menu { position: relative; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 270px;
+  background: var(--surface); border: 1px solid var(--border-strong); padding: 4px; display: grid;
+}
+.menu-pop button { background: transparent; border-radius: 0; justify-content: flex-start; flex-direction: column; align-items: flex-start; gap: 0; white-space: normal; text-align: left; padding: 8px 10px; }
+.menu-pop button:hover { background: var(--surface-2); }
+.menu-pop button small { font-size: 12px; }
+.save-state { font-size: 12px; color: var(--text-2); }
+
+/* Tabs: plain text links, active one underlined */
+.tabs { display: flex; gap: 24px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs button {
+  background: transparent; border-radius: 0; padding: 10px 0; color: var(--text-2);
+  border-bottom: 1px solid transparent; margin-bottom: -1px; font-size: 15px;
+}
+.tabs button:hover { background: transparent; color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+main { padding: 24px 16px; }
+[hidden] { display: none !important; }
+
+/* Stats: large regular-weight numerals, like the site's headlines */
+.stats { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-bottom: 18px; }
+.stat { display: flex; flex-direction: column; }
+.stat b { font-size: 36px; line-height: 40px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stat span { font-size: 12px; color: var(--text-2); }
+
+/* Matrix tab */
+.matrix-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .matrix-layout { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--border); padding: 16px; }
+.apps-panel { border: 0; border-right: 1px solid var(--border); padding: 0 24px 0 0; }
+@media (max-width: 860px) { .apps-panel { border-right: 0; padding: 0; } }
+.add-app { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin-bottom: 16px; }
+.add-app input[name="category"] { grid-column: 1; }
+.add-app button { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.app-list { list-style: none; margin: 0; padding: 0; display: grid; max-height: calc(100dvh - 300px); overflow: auto; }
+.app-list li {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 0 10px; align-items: center;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+}
+.app-list .swatch { width: 8px; height: 8px; border-radius: 50%; grid-row: 1 / span 2; }
+.app-list input { border-bottom-color: transparent; padding: 1px 0; }
+.app-list input:hover { border-bottom-color: var(--border-strong); }
+.app-list .app-name { font-size: 15px; }
+.app-list .app-cat { font-size: 12px; color: var(--text-2); grid-column: 2; }
+.app-list .row-tools { grid-row: 1 / span 2; grid-column: 3; display: flex; opacity: .3; }
+.app-list li:hover .row-tools, .app-list li:focus-within .row-tools { opacity: 1; }
+.app-list .row-tools button { padding: 2px 6px; }
+.panel-foot { margin-top: 12px; font-size: 12px; color: var(--text-2); }
+
+.hint { margin: 0 0 12px; color: var(--text-2); }
+.matrix-scroll { overflow: auto; max-height: calc(100dvh - 230px); border: 1px solid var(--border-strong); background: var(--surface); }
+.matrix { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.matrix th, .matrix td { border-right: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
+.matrix thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 10px 8px; font-weight: 400; font-size: 14px;
+  vertical-align: bottom; text-align: left; min-width: 150px; max-width: 150px;
+}
+.matrix th small { display: block; font-weight: 400; color: var(--text-2); font-size: 12px; }
+.matrix .row-head {
+  position: sticky; left: 0; z-index: 1; background: var(--surface); padding: 8px; text-align: left;
+  min-width: 170px; max-width: 220px; font-weight: 400; font-size: 14px;
+}
+.matrix thead .corner { left: 0; z-index: 3; color: var(--text-2); font-size: 12px; }
+.matrix thead .corner span { display: block; }
+.matrix .total { text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 56px; background: var(--surface-2); padding: 6px; }
+.matrix thead .total { min-width: 56px; max-width: 56px; text-align: center; background: var(--surface-2); }
+.matrix tfoot th, .matrix tfoot td { background: var(--surface-2); padding: 6px; }
+.cell {
+  min-width: 150px; max-width: 150px; height: 84px; padding: 0; vertical-align: top;
+  background: color-mix(in oklab, var(--heat) var(--heat-pct, 0%), var(--surface));
+}
+.cell-btn {
+  all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 84px; height: 100%;
+  padding: 7px 8px; cursor: pointer; position: relative;
+}
+.cell-btn:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+.cell-btn:hover { box-shadow: inset 0 0 0 1px var(--text); }
+.cell-btn ul { list-style: none; margin: 0; padding: 0 24px 0 0; }
+.cell-btn li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; }
+.cell-btn li.more { color: var(--text-2); }
+.cell-btn .badge {
+  position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font-size: 11px;
+  display: grid; place-items: center; padding: 0 6px; font-variant-numeric: tabular-nums;
+}
+.cell-btn .plus { display: grid; place-items: center; height: 70px; font-size: 20px; color: var(--text-2); opacity: 0; }
+.cell-btn:hover .plus, .cell-btn:focus-visible .plus { opacity: 1; }
+.diag { background: repeating-linear-gradient(45deg, var(--surface-2) 0 1px, var(--surface) 1px 8px); }
+.empty { text-align: center; padding: 56px 16px; color: var(--text-2); }
+.empty p { margin: 0 0 16px; font-size: 16px; }
+
+/* Chord tab */
+.chord-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 14px; }
+.chord-controls label { display: flex; gap: 10px; align-items: center; color: var(--text-2); }
+.chord-controls select { color: var(--text); }
+.chord-controls .spacer { flex: 1; }
+.chord-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+@media (max-width: 1000px) { .chord-layout { grid-template-columns: minmax(0, 1fr); } }
+.chord-figure { background: var(--surface); border: 1px solid var(--border); padding: 8px; }
+#chord { display: block; width: 100%; height: auto; max-height: max(560px, calc(100dvh - 150px)); }
+#chord .ribbon { transition: fill-opacity .15s; }
+#chord.focus .ribbon:not(.on) { fill-opacity: .06; }
+#chord.focus .grp:not(.on) { opacity: .3; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; padding: 4px 8px 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ranking { border: 0; padding: 0; }
+.ranking table { width: 100%; border-collapse: collapse; }
+.ranking th, .ranking td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+.ranking th:first-child, .ranking td:first-child { text-align: left; padding-left: 0; }
+.ranking thead th { font-weight: 400; color: var(--text-2); font-size: 12px; border-bottom-color: var(--border-strong); }
+.ranking td b { font-weight: 500; }
+.ranking .name { display: flex; align-items: center; gap: 8px; }
+.ranking .name i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ranking .bar { height: 2px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
+.ranking .bar span { display: block; height: 100%; background: var(--text); }
+.ranking tr.on td { background: var(--accent-soft); }
+
+/* List tab */
+.list-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 14px; }
+.list-controls input { flex: 0 1 360px; }
+.table-wrap { overflow: auto; background: var(--surface); border-top: 1px solid var(--border-strong); }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.data-table thead th { position: sticky; top: 0; background: var(--surface); font-weight: 400; color: var(--text-2); font-size: 12px; white-space: nowrap; border-bottom-color: var(--border-strong); }
+.data-table td b { font-weight: 500; }
+.data-table tbody tr { cursor: pointer; }
+.data-table tbody tr:hover { background: var(--surface-2); }
+.data-table .arrow { color: var(--text-2); }
+
+/* Dialog */
+dialog {
+  width: min(780px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
+  border: 0; border-radius: 0; background: var(--surface); color: var(--text);
+  box-shadow: 0 30px 70px rgb(0 0 0 / .3);
+}
+dialog::backdrop { background: rgb(21 21 21 / .5); }
+.dlg-head {
+  display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.dlg-head h2 { margin: 0; flex: 1; font-size: 24px; line-height: 28px; }
+.dlg-head .arrow { color: var(--text-2); margin: 0 8px; }
+.dlg-body { padding: 16px 20px 20px; display: grid; gap: 18px; }
+.mapping-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.mapping-list li { border-bottom: 1px solid var(--border); padding: 10px 0; }
+.mapping-list li.editing { box-shadow: inset 2px 0 0 var(--text); padding-left: 10px; }
+.m-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.m-head .lbl { font-size: 16px; }
+.m-head .ents { color: var(--text-2); }
+.m-head .arrow { color: var(--text-2); }
+.m-head .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-2); }
+.m-head .m-actions { margin-left: auto; display: flex; gap: 2px; }
+.m-notes { margin: 4px 0 0; color: var(--text-2); white-space: pre-wrap; }
+.m-fields { margin-top: 6px; }
+.m-fields summary { cursor: pointer; color: var(--text-2); }
+.m-fields table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+.m-fields td, .m-fields th { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--border); text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.m-fields th { font-family: var(--font); color: var(--text-2); font-weight: 400; }
+.mapping-form { display: grid; gap: 14px; background: var(--surface-2); padding: 18px; }
+.mapping-form h3 { margin: 0; }
+.mapping-form label { display: grid; gap: 2px; }
+.mapping-form label > span { color: var(--text-2); font-size: 12px; }
+.mapping-form label > span b { color: var(--text); font-weight: 500; }
+.mapping-form label small { font-size: 12px; }
+.mapping-form input, .mapping-form select { border-bottom-color: color-mix(in oklab, var(--border-strong), var(--text) 15%); font-size: 15px; }
+.mapping-form textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-freq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 560px) { .grid2, .grid-freq { grid-template-columns: 1fr; } }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.form-actions .left { margin-right: auto; font-size: 12px; color: var(--text-2); align-self: center; }
+
+.tooltip {
+  position: fixed; z-index: 50; pointer-events: none; max-width: 320px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .12); padding: 10px 12px; font-size: 13px;
+}
+.tooltip b { display: block; margin-bottom: 2px; font-weight: 500; }
+.tooltip ul { margin: 4px 0 0; padding-left: 16px; }
+.toast {
+  position: fixed; bottom: 16px; left: 50%; translate: -50% 0; z-index: 60;
+  background: var(--text); color: var(--bg); padding: 10px 16px;
+}
+.dropzone::after {
+  content: "Drop a workshop JSON file to import it"; position: fixed; inset: 12px; z-index: 70;
+  display: grid; place-items: center; border: 1px dashed var(--text);
+  background: color-mix(in oklab, var(--bg) 88%, transparent); font-size: 24px;
+}
+.site-footer {
+  display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 16px; margin-top: 8px;
+  border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2);
+}
+.site-footer a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.site-footer a:hover { text-decoration-thickness: 2px; }
+@media print {
+  .topbar .actions, .tabs, .chord-controls, .apps-panel { display: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 113 12.2" role="img" aria-label="Open Commerce" fill="currentColor"><title>Open Commerce</title><path d="M4.53,10a4.64,4.64,0,0,1-2.42-.59A4,4,0,0,1,.55,7.71,6,6,0,0,1,0,5,6.1,6.1,0,0,1,.54,2.33,3.93,3.93,0,0,1,2.08.6,4.73,4.73,0,0,1,4.53,0,4.82,4.82,0,0,1,7,.59,3.89,3.89,0,0,1,8.54,2.3,6.13,6.13,0,0,1,9.08,5a6.18,6.18,0,0,1-.53,2.69A3.92,3.92,0,0,1,7,9.42,4.75,4.75,0,0,1,4.53,10Zm0-1.44a2.64,2.64,0,0,0,2.11-.89A4.1,4.1,0,0,0,7.4,5a4.2,4.2,0,0,0-.73-2.63,2.52,2.52,0,0,0-2.14-.95,2.59,2.59,0,0,0-2.09.9A4,4,0,0,0,1.67,5,4.23,4.23,0,0,0,2.4,7.62,2.49,2.49,0,0,0,4.53,8.58Z"/><path d="M10.22,12.13V2.31h1.44l.11,1.23a2.15,2.15,0,0,1,1-1,3.08,3.08,0,0,1,1.5-.36A3.15,3.15,0,0,1,16,2.64,3,3,0,0,1,17.09,4,5,5,0,0,1,17.49,6a5,5,0,0,1-.41,2.11,3,3,0,0,1-1.14,1.38A3.08,3.08,0,0,1,14.2,10a3.15,3.15,0,0,1-1.42-.32,2.44,2.44,0,0,1-1-1v3.42Zm1.56-5.7a2.38,2.38,0,0,0,.56,1.66,2,2,0,0,0,1.52.61A1.77,1.77,0,0,0,15.36,8a3.14,3.14,0,0,0,.53-2,2.91,2.91,0,0,0-.53-1.89,1.81,1.81,0,0,0-1.49-.67,2,2,0,0,0-1.52.6,2.26,2.26,0,0,0-.57,1.63Z"/><path d="M21.94,10A3.85,3.85,0,0,1,20,9.56a3.17,3.17,0,0,1-1.3-1.34,4.44,4.44,0,0,1-.46-2.11A4.68,4.68,0,0,1,18.69,4a3.23,3.23,0,0,1,1.24-1.37,3.67,3.67,0,0,1,1.95-.49,3.62,3.62,0,0,1,1.9.48A3,3,0,0,1,25,4.1a5.33,5.33,0,0,1,.31,2.4H19.81a2.58,2.58,0,0,0,.65,1.71A2,2,0,0,0,22,8.76a2.16,2.16,0,0,0,1.29-.35,1.52,1.52,0,0,0,.61-1l1.37.34a2.65,2.65,0,0,1-1.09,1.64A3.68,3.68,0,0,1,21.94,10Zm-.08-6.64a2,2,0,0,0-1.34.48,2.43,2.43,0,0,0-.69,1.51H23.7a2.06,2.06,0,0,0-.47-1.45A1.77,1.77,0,0,0,21.86,3.38Z"/><path d="M26.33,9.89V2.31h1.43l.08,1.11a2.88,2.88,0,0,1,2.44-1.25,2.68,2.68,0,0,1,1.88.66,2.56,2.56,0,0,1,.72,2V9.89H31.33V5a1.43,1.43,0,0,0-.39-1.06,1.54,1.54,0,0,0-1.14-.39A1.92,1.92,0,0,0,28.47,4a1.76,1.76,0,0,0-.57,1.35v4.5Z"/><path d="M41.31,10a4.6,4.6,0,0,1-2.44-.61,4,4,0,0,1-1.54-1.74A6.12,6.12,0,0,1,36.8,5a5.86,5.86,0,0,1,.56-2.7A3.88,3.88,0,0,1,39,.59,4.79,4.79,0,0,1,41.37,0a5,5,0,0,1,2.11.42,3.62,3.62,0,0,1,1.44,1.17,3.89,3.89,0,0,1,.68,1.76L44,3.58A2.43,2.43,0,0,0,43.1,2a2.79,2.79,0,0,0-1.75-.54,2.53,2.53,0,0,0-2.16,1A4.26,4.26,0,0,0,38.47,5a4,4,0,0,0,.78,2.69,2.64,2.64,0,0,0,2.09.89A2.71,2.71,0,0,0,43.18,8,2.56,2.56,0,0,0,44,6.42l1.6.17a3.75,3.75,0,0,1-.72,1.87A3.81,3.81,0,0,1,43.4,9.62,5.13,5.13,0,0,1,41.31,10Z"/><path d="M50,10a3.68,3.68,0,0,1-1.94-.49,3.29,3.29,0,0,1-1.28-1.36,4.47,4.47,0,0,1-.46-2.06A4.55,4.55,0,0,1,46.82,4,3.32,3.32,0,0,1,48.1,2.66,3.68,3.68,0,0,1,50,2.17,3.61,3.61,0,0,1,52,2.66,3.39,3.39,0,0,1,53.24,4a4.51,4.51,0,0,1,.45,2.07,4.51,4.51,0,0,1-.45,2.07A3.36,3.36,0,0,1,52,9.53,3.61,3.61,0,0,1,50,10Zm0-1.31A1.86,1.86,0,0,0,51.58,8a3.07,3.07,0,0,0,.55-1.94,3,3,0,0,0-.55-1.92,2.07,2.07,0,0,0-3.09,0,3,3,0,0,0-.56,1.92A3,3,0,0,0,48.48,8,1.91,1.91,0,0,0,50,8.71Z"/><path d="M54.82,9.89V2.31h1.41l.1,1.16a2.45,2.45,0,0,1,1-1,2.68,2.68,0,0,1,1.26-.32A2.55,2.55,0,0,1,60,2.55a2.16,2.16,0,0,1,.9,1.12,2.55,2.55,0,0,1,1-1.11,2.79,2.79,0,0,1,1.45-.39,2.46,2.46,0,0,1,1.88.71,2.65,2.65,0,0,1,.65,1.88V9.89H64.27V5.07A1.67,1.67,0,0,0,63.92,4a1.26,1.26,0,0,0-1-.4,1.75,1.75,0,0,0-1.3.52,2,2,0,0,0-.51,1.45V9.89H59.54V5.16A1.92,1.92,0,0,0,59.21,4a1.21,1.21,0,0,0-1-.45,1.64,1.64,0,0,0-1.29.54,2,2,0,0,0-.49,1.38V9.89Z"/><path d="M67.35,9.89V2.31h1.4l.11,1.16a2.45,2.45,0,0,1,1-1,2.65,2.65,0,0,1,1.26-.32,2.55,2.55,0,0,1,1.38.38,2.21,2.21,0,0,1,.9,1.12,2.43,2.43,0,0,1,1-1.11,2.79,2.79,0,0,1,1.45-.39,2.46,2.46,0,0,1,1.88.71,2.65,2.65,0,0,1,.65,1.88V9.89H76.79V5.07A1.67,1.67,0,0,0,76.45,4a1.26,1.26,0,0,0-1-.4,1.79,1.79,0,0,0-1.31.52,2,2,0,0,0-.5,1.45V9.89H72.06V5.16A1.92,1.92,0,0,0,71.74,4a1.21,1.21,0,0,0-1-.45,1.68,1.68,0,0,0-1.3.54,2,2,0,0,0-.48,1.38V9.89Z"/><path d="M83.17,10a3.91,3.91,0,0,1-1.93-.46A3.21,3.21,0,0,1,80,8.22a4.44,4.44,0,0,1-.46-2.11A4.68,4.68,0,0,1,79.92,4a3.25,3.25,0,0,1,1.25-1.37,3.67,3.67,0,0,1,2-.49,3.62,3.62,0,0,1,1.9.48A3,3,0,0,1,86.23,4.1a5.33,5.33,0,0,1,.31,2.4H81a2.64,2.64,0,0,0,.65,1.71,2,2,0,0,0,1.5.55,2.13,2.13,0,0,0,1.28-.35,1.53,1.53,0,0,0,.62-1l1.37.34a2.67,2.67,0,0,1-1.1,1.64A3.64,3.64,0,0,1,83.17,10Zm-.08-6.64a1.94,1.94,0,0,0-1.33.48,2.43,2.43,0,0,0-.69,1.51h3.87a2.06,2.06,0,0,0-.47-1.45A1.78,1.78,0,0,0,83.09,3.38Z"/><path d="M87.57,9.89V2.31H89l.09,1.13a1.94,1.94,0,0,1,1.82-1.23,2,2,0,0,1,.63.08V3.77h-.09a1.55,1.55,0,0,0-.55-.08,1.69,1.69,0,0,0-1.21.43,1.86,1.86,0,0,0-.53,1.19V9.89Z"/><path d="M95.26,10a3.64,3.64,0,0,1-1.93-.49,3.24,3.24,0,0,1-1.27-1.37,4.39,4.39,0,0,1-.46-2.07A4.37,4.37,0,0,1,92.06,4a3.32,3.32,0,0,1,1.28-1.37,3.81,3.81,0,0,1,1.93-.48,3.38,3.38,0,0,1,2.27.72,2.89,2.89,0,0,1,1,1.91L97,5a1.5,1.5,0,0,0-.57-1.12,1.93,1.93,0,0,0-1.22-.37,1.82,1.82,0,0,0-1.5.68,2.94,2.94,0,0,0-.55,1.9A3,3,0,0,0,93.74,8a1.8,1.8,0,0,0,1.51.69,1.9,1.9,0,0,0,1.24-.39,1.62,1.62,0,0,0,.57-1.11l1.5.19a2.72,2.72,0,0,1-1.06,2A3.58,3.58,0,0,1,95.26,10Z"/><path d="M102.9,10A3.88,3.88,0,0,1,101,9.56a3.17,3.17,0,0,1-1.3-1.34,4.57,4.57,0,0,1-.46-2.11A4.68,4.68,0,0,1,99.65,4a3.23,3.23,0,0,1,1.24-1.37,4.08,4.08,0,0,1,3.86,0A3,3,0,0,1,106,4.1a5.33,5.33,0,0,1,.31,2.4h-5.49a2.64,2.64,0,0,0,.65,1.71,2,2,0,0,0,1.49.55,2.14,2.14,0,0,0,1.29-.35,1.52,1.52,0,0,0,.61-1l1.37.34a2.65,2.65,0,0,1-1.09,1.64A3.68,3.68,0,0,1,102.9,10Zm-.08-6.64a2,2,0,0,0-1.34.48,2.43,2.43,0,0,0-.69,1.51h3.88a2,2,0,0,0-.48-1.45A1.76,1.76,0,0,0,102.82,3.38Z"/><path d="M110.47,10.24a2.37,2.37,0,0,1-.88-.16A2.15,2.15,0,0,1,108.39,9a2.44,2.44,0,0,1,0-1.79,2.08,2.08,0,0,1,.49-.68,2.26,2.26,0,0,1,.71-.45,2.58,2.58,0,0,1,.88-.15,2.49,2.49,0,0,1,.87.15,2.28,2.28,0,0,1,.72.44,2,2,0,0,1,.48.69,2.13,2.13,0,0,1,.18.88,2.19,2.19,0,0,1-.18.9,2,2,0,0,1-.48.69,2.12,2.12,0,0,1-.72.44A2.28,2.28,0,0,1,110.47,10.24Zm0-.42a1.83,1.83,0,0,0,.91-.22A1.51,1.51,0,0,0,112,9a1.75,1.75,0,0,0,.24-.94,1.81,1.81,0,0,0-.23-.91,1.66,1.66,0,0,0-.64-.62,1.91,1.91,0,0,0-.91-.22,2,2,0,0,0-.92.22,1.63,1.63,0,0,0-.64.61,1.94,1.94,0,0,0,0,1.85,1.66,1.66,0,0,0,.64.62A1.87,1.87,0,0,0,110.47,9.82Zm-.82-.68V7h1a.77.77,0,0,1,.52.17.58.58,0,0,1,.18.45.51.51,0,0,1-.1.32.48.48,0,0,1-.27.21.35.35,0,0,1,.33.4V8.9c0,.11,0,.16.09.17v.07h-.53a.16.16,0,0,1,0-.11.86.86,0,0,1,0-.16V8.59a.26.26,0,0,0-.29-.27h-.44v.82ZM110.14,8h.42c.22,0,.32-.1.32-.29s-.1-.27-.32-.27h-.42Z"/></svg>
+    <span class="product">Integration Matrix</span>
+  </div>
+  <div class="meta">
+    <input id="wsName" placeholder="Workshop name" aria-label="Workshop name">
+    <input id="wsClient" placeholder="Client" aria-label="Client">
+    <input id="wsDate" type="date" aria-label="Workshop date">
+  </div>
+  <div class="actions">
+    <span class="save-state" id="saveState"></span>
+    <button type="button" id="btnNew">New</button>
+    <button type="button" id="btnImport">Import…</button>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    <details class="menu" id="exportMenu">
+      <summary class="btn">Export ▾</summary>
+      <div class="menu-pop">
+        <button type="button" data-export="json">JSON<small>Full workshop, can be imported again</small></button>
+        <button type="button" data-export="archimate">ArchiMate exchange (XML)<small>Open Group format for Archi, BiZZdesign, Sparx…</small></button>
+      </div>
+    </details>
+    <button type="button" class="icon" id="btnTheme" title="Theme: auto" aria-label="Toggle colour theme">◐</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button type="button" role="tab" id="tabbtn-matrix" aria-controls="tab-matrix" aria-selected="true" data-tab="matrix">Matrix</button>
+  <button type="button" role="tab" id="tabbtn-chord" aria-controls="tab-chord" aria-selected="false" data-tab="chord">Chord diagram</button>
+  <button type="button" role="tab" id="tabbtn-list" aria-controls="tab-list" aria-selected="false" data-tab="list">All data flows</button>
+</nav>
+
+<main>
+  <section id="tab-matrix" role="tabpanel" aria-labelledby="tabbtn-matrix">
+    <div class="matrix-layout">
+      <aside class="panel apps-panel">
+        <h2>Applications <span class="muted" id="appCount"></span></h2>
+        <form id="addAppForm" class="add-app" autocomplete="off">
+          <input name="name" placeholder="Application name" aria-label="Application name" required>
+          <input name="category" placeholder="Category (optional)" aria-label="Category" list="categoryList">
+          <button type="submit" class="primary">Add</button>
+        </form>
+        <ol id="appList" class="app-list"></ol>
+        <p class="panel-foot">Order here is the order of rows, columns and the chord diagram.</p>
+      </aside>
+      <div>
+        <div class="stats" id="statsMatrix"></div>
+        <p class="hint">Rows are <b>sources</b>, columns are <b>destinations</b>. Click an intersection to add the data entities that move from source to destination.</p>
+        <div class="matrix-scroll" id="matrixScroll"><table id="matrix" class="matrix"></table></div>
+        <div class="empty panel" id="matrixEmpty" hidden>
+          <p>Add at least two applications to start the matrix.</p>
+          <button type="button" data-load-example>Load example workshop</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-chord" role="tabpanel" aria-labelledby="tabbtn-chord" hidden>
+    <div class="stats" id="statsChord"></div>
+    <div class="chord-controls">
+      <label>Weight by
+        <select id="weightBy">
+          <option value="entities">Data entities</option>
+          <option value="fields">Field mappings</option>
+          <option value="connections">Connections (1 per direction)</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <button type="button" data-chord-export="svg">Download SVG</button>
+      <button type="button" data-chord-export="png">Download PNG</button>
+    </div>
+    <div class="chord-layout">
+      <div class="chord-figure">
+        <div class="legend" id="chordLegend" hidden></div>
+        <svg id="chord" viewBox="-420 -420 840 840" role="img" aria-labelledby="chordTitle" font-family="BDO Grotesk, Arial, sans-serif"><title id="chordTitle">Chord diagram of data flows between applications</title></svg>
+        <div class="empty" id="chordEmpty" hidden><p>No data flows yet. Add data entities in the matrix first.</p></div>
+      </div>
+      <div class="panel ranking">
+        <h3>Most integrated applications</h3>
+        <table id="ranking"></table>
+        <p class="panel-foot">Ribbons are coloured by source and point towards the destination. Hover an application or ribbon for details.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
+    <div class="list-controls">
+      <input type="search" id="flowSearch" placeholder="Filter by label, application, entity, field…" aria-label="Filter data flows">
+      <span class="muted" id="flowCount"></span>
+    </div>
+    <div class="table-wrap"><table id="flowTable" class="data-table"></table></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Integration Matrix is open source under the Apache-2.0 licence.</span>
+  <a href="https://github.com/opencommerceagency/integration-diagram-generator" target="_blank" rel="noopener">Contribute on GitHub</a>
+  <a href="https://github.com/opencommerceagency/integration-diagram-generator/issues" target="_blank" rel="noopener">Report an issue or idea</a>
+</footer>
+
+<dialog id="cellDialog" aria-labelledby="cellTitle">
+  <div class="dlg-head">
+    <h2 id="cellTitle"></h2>
+    <button type="button" class="icon" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="dlg-body">
+    <ul id="mappingList" class="mapping-list"></ul>
+    <form id="mappingForm" class="mapping-form" autocomplete="off">
+      <h3 id="mappingFormTitle">Add data entity</h3>
+      <label><span>Label <small>common name for this data; fills in both entity names below</small></span>
+        <input name="label" list="labelList" required placeholder="e.g. Order">
+      </label>
+      <div class="grid2">
+        <label><span>Entity in <b data-src-name></b></span>
+          <input name="sourceEntity" list="srcEntityList" placeholder="Filled in from the label">
+        </label>
+        <label><span>Entity in <b data-tgt-name></b></span>
+          <input name="targetEntity" list="tgtEntityList" placeholder="Filled in from the label">
+        </label>
+      </div>
+      <label><span>Fields <small>optional, one per line: <code>source_field -&gt; destination_field</code>. Pasting two spreadsheet columns also works.</small></span>
+        <textarea name="fields" rows="4" spellcheck="false" placeholder="email -> Email&#10;first_name -> FirstName&#10;total_price"></textarea>
+      </label>
+      <div class="grid-freq">
+        <label>Frequency
+          <select name="frequency"></select>
+        </label>
+        <label><span>Notes <small>optional</small></span>
+          <textarea name="notes" rows="2"></textarea>
+        </label>
+      </div>
+      <div class="form-actions">
+        <span class="left">Press Enter in the label or an entity name to add it. The dialog stays open for the next one.</span>
+        <button type="button" id="mappingCancel" hidden>Cancel edit</button>
+        <button type="submit" class="primary" id="mappingSubmit">Add entity</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<datalist id="categoryList"></datalist>
+<datalist id="labelList"></datalist>
+<datalist id="srcEntityList"></datalist>
+<datalist id="tgtEntityList"></datalist>
+
+<script>
+'use strict';
+
+const FORMAT = 'integration-matrix';
+const FORMAT_VERSION = 1;
+const STORAGE_KEY = 'integration-matrix:workshop';
+const PREFS_KEY = 'integration-matrix:prefs';
+const FREQUENCIES = ['', 'Real-time', 'Near real-time', 'Scheduled batch', 'On demand', 'One-off migration'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => {
+  try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '').slice(0, 12); } catch { /* insecure context */ }
+  return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(-12);
+};
+const str = (v) => (v == null ? '' : String(v));
+
+/* ---------- State ---------- */
+
+function emptyState() {
+  return {
+    format: FORMAT,
+    version: FORMAT_VERSION,
+    workshop: { name: '', client: '', date: '', notes: '' },
+    applications: [],
+    flows: [],
+  };
+}
+
+function normalize(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('The file does not contain a JSON object.');
+  if (raw.format && raw.format !== FORMAT) throw new Error(`Unknown format "${raw.format}". Expected "${FORMAT}".`);
+  if (!Array.isArray(raw.applications)) throw new Error('Missing "applications" list.');
+  if (raw.version && Number(raw.version) > FORMAT_VERSION) throw new Error(`File is format version ${raw.version}; this tool supports up to ${FORMAT_VERSION}.`);
+  const ws = raw.workshop && typeof raw.workshop === 'object' ? raw.workshop : {};
+  const applications = raw.applications.map((a) => ({
+    id: str(a?.id).trim() || uid(),
+    name: str(a?.name).trim() || 'Unnamed application',
+    category: str(a?.category).trim(),
+    notes: str(a?.notes),
+  }));
+  const ids = new Set(applications.map((a) => a.id));
+  if (ids.size !== applications.length) throw new Error('Two applications share the same "id".');
+  const flows = (Array.isArray(raw.flows) ? raw.flows : []).map((f) => {
+    const label = str(f?.label).trim() || str(f?.sourceEntity).trim() || str(f?.targetEntity).trim();
+    const sourceEntity = str(f?.sourceEntity).trim() || label;
+    return {
+    id: str(f?.id).trim() || uid(),
+    source: str(f?.source),
+    target: str(f?.target),
+    label,
+    sourceEntity,
+    targetEntity: str(f?.targetEntity).trim() || sourceEntity,
+    fieldMappings: (Array.isArray(f?.fieldMappings) ? f.fieldMappings : [])
+      .map((m) => ({ source: str(m?.source).trim(), target: str(m?.target).trim() }))
+      .filter((m) => m.source || m.target),
+    frequency: str(f?.frequency),
+    notes: str(f?.notes),
+  };
+  });
+  const dropped = flows.filter((f) => !ids.has(f.source) || !ids.has(f.target) || f.source === f.target || !f.label);
+  if (dropped.length) console.warn(`Ignored ${dropped.length} flow(s) with unknown applications, self-references or no entity name.`, dropped);
+  return {
+    format: FORMAT,
+    version: FORMAT_VERSION,
+    workshop: { name: str(ws.name), client: str(ws.client), date: str(ws.date), notes: str(ws.notes) },
+    applications,
+    flows: flows.filter((f) => !dropped.includes(f)),
+  };
+}
+
+function loadStored() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return normalize(JSON.parse(raw));
+  } catch (e) { console.warn('Could not restore saved workshop', e); }
+  return emptyState();
+}
+function loadPrefs() {
+  try { return { tab: 'matrix', weightBy: 'entities', theme: 'auto', ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') }; }
+  catch { return { tab: 'matrix', weightBy: 'entities', theme: 'auto' }; }
+}
+
+let state = loadStored();
+const prefs = loadPrefs();
+let saveTimer = null;
+
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      $('#saveState').textContent = 'Saved in this browser';
+    } catch {
+      $('#saveState').textContent = 'Not saved – export to keep your work';
+    }
+  }, 250);
+}
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ } }
+
+const appById = (id) => state.applications.find((a) => a.id === id);
+const pairKey = (s, t) => `${s}\u0000${t}`;
+function pairMap() {
+  const m = new Map();
+  for (const f of state.flows) {
+    const k = pairKey(f.source, f.target);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(f);
+  }
+  return m;
+}
+// "Order → Sales Order", or just "Order" when both sides use the same name
+const entityPair = (f) => (f.targetEntity && f.targetEntity !== f.sourceEntity
+  ? `${f.sourceEntity || '–'} → ${f.targetEntity}` : (f.sourceEntity || f.targetEntity));
+const pairDiffersFromLabel = (f) => entityPair(f) !== f.label;
+
+/* ---------- Colour (fixed slot order; >8 apps falls back to categories) ---------- */
+
+function colorModel() {
+  const apps = state.applications;
+  if (apps.length <= 8) {
+    const slots = new Map(apps.map((a, i) => [a.id, i + 1]));
+    return { mode: 'app', slotFor: (a) => slots.get(a.id) ?? 0, legend: [] };
+  }
+  const cats = [];
+  for (const a of apps) if (a.category && !cats.includes(a.category)) cats.push(a.category);
+  const catSlot = new Map(cats.slice(0, 8).map((c, i) => [c, i + 1]));
+  const legend = cats.slice(0, 8).map((c, i) => ({ label: c, slot: i + 1 }));
+  if (apps.some((a) => !catSlot.has(a.category))) legend.push({ label: cats.length > 8 ? 'Other / uncategorised' : 'Uncategorised', slot: 0 });
+  return { mode: 'category', slotFor: (a) => catSlot.get(a.category) ?? 0, legend };
+}
+const slotVar = (slot) => (slot ? `var(--series-${slot})` : 'var(--series-neutral)');
+function resolvedColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n) => cs.getPropertyValue(n).trim();
+  return {
+    series: [v('--series-neutral'), ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => v(`--series-${i}`))],
+    text: v('--text'), text2: v('--text-2'), surface: v('--surface'),
+  };
+}
+
+/* ---------- Metrics ---------- */
+
+function weightOf(flows, by) {
+  if (!flows.length) return 0;
+  if (by === 'connections') return 1;
+  if (by === 'fields') return flows.reduce((n, f) => n + Math.max(1, f.fieldMappings.length), 0);
+  return flows.length;
+}
+function stats() {
+  const pairs = pairMap();
+  const connected = new Set(state.flows.flatMap((f) => [f.source, f.target]));
+  return {
+    apps: state.applications.length,
+    connected: connected.size,
+    connections: pairs.size,
+    entities: state.flows.length,
+    fields: state.flows.reduce((n, f) => n + f.fieldMappings.length, 0),
+  };
+}
+function renderStats(el) {
+  const s = stats();
+  el.innerHTML = [
+    [s.apps, 'applications'], [s.connections, 'connections (source → destination)'],
+    [s.entities, 'data entities'], [s.fields, 'field mappings'],
+  ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+
+/* ---------- Rendering: header + apps ---------- */
+
+function renderMeta() {
+  $('#wsName').value = state.workshop.name;
+  $('#wsClient').value = state.workshop.client;
+  $('#wsDate').value = state.workshop.date;
+  document.title = state.workshop.name ? `${state.workshop.name} · Integration Matrix` : 'Integration Matrix';
+}
+
+function renderApps() {
+  const cm = colorModel();
+  const pairs = pairMap();
+  $('#appCount').textContent = state.applications.length ? `(${state.applications.length})` : '';
+  const list = $('#appList');
+  list.innerHTML = state.applications.map((a, i) => {
+    let partners = 0;
+    for (const b of state.applications) if (b.id !== a.id && (pairs.has(pairKey(a.id, b.id)) || pairs.has(pairKey(b.id, a.id)))) partners++;
+    return `<li data-id="${esc(a.id)}">
+      <span class="swatch" style="background:${slotVar(cm.slotFor(a))}"></span>
+      <input class="app-name" value="${esc(a.name)}" aria-label="Application name" title="${partners} connected application(s)">
+      <input class="app-cat" value="${esc(a.category)}" placeholder="Category" aria-label="Category of ${esc(a.name)}" list="categoryList">
+      <span class="row-tools">
+        <button type="button" class="icon" data-move="-1" aria-label="Move ${esc(a.name)} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="icon" data-move="1" aria-label="Move ${esc(a.name)} down" ${i === state.applications.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="icon danger" data-delete aria-label="Delete ${esc(a.name)}">✕</button>
+      </span>
+    </li>`;
+  }).join('');
+  const cats = [...new Set(state.applications.map((a) => a.category).filter(Boolean))];
+  $('#categoryList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
+}
+
+/* ---------- Rendering: matrix ---------- */
+
+function renderMatrix() {
+  const apps = state.applications;
+  renderStats($('#statsMatrix'));
+  const showMatrix = apps.length >= 2;
+  $('#matrixEmpty').hidden = showMatrix;
+  $('#matrixScroll').hidden = !showMatrix;
+  if (!showMatrix) { $('#matrix').innerHTML = ''; return; }
+  const pairs = pairMap();
+  let max = 1;
+  for (const v of pairs.values()) max = Math.max(max, v.length);
+  const inTotals = new Map(apps.map((a) => [a.id, 0]));
+
+  let h = '<thead><tr><th class="corner" scope="col"><span>Source ↓</span><span>Destination →</span></th>';
+  for (const a of apps) h += `<th scope="col">${esc(a.name)}${a.category ? `<small>${esc(a.category)}</small>` : ''}</th>`;
+  h += '<th scope="col" class="total" title="Data entities sent">Out</th></tr></thead><tbody>';
+  for (const s of apps) {
+    h += `<tr><th scope="row" class="row-head">${esc(s.name)}${s.category ? `<small>${esc(s.category)}</small>` : ''}</th>`;
+    let out = 0;
+    for (const t of apps) {
+      if (s.id === t.id) { h += '<td class="diag"></td>'; continue; }
+      const fl = pairs.get(pairKey(s.id, t.id)) ?? [];
+      out += fl.length;
+      inTotals.set(t.id, inTotals.get(t.id) + fl.length);
+      const heat = fl.length ? Math.round(4 + 12 * fl.length / max) : 0;
+      const label = `${s.name} to ${t.name}: ${fl.length ? `${fl.length} data entit${fl.length === 1 ? 'y' : 'ies'}` : 'no data flows, click to add'}`;
+      h += `<td class="cell" style="--heat-pct:${heat}%"><button type="button" class="cell-btn" data-s="${esc(s.id)}" data-t="${esc(t.id)}" aria-label="${esc(label)}">`;
+      if (fl.length) {
+        h += `<span class="badge" aria-hidden="true">${fl.length}</span><ul>`;
+        h += fl.slice(0, 3).map((f) => `<li title="${esc(pairDiffersFromLabel(f) ? `${f.label}: ${entityPair(f)}` : f.label)}">${esc(f.label)}</li>`).join('');
+        if (fl.length > 3) h += `<li class="more">+${fl.length - 3} more</li>`;
+        h += '</ul>';
+      } else {
+        h += '<span class="plus" aria-hidden="true">+</span>';
+      }
+      h += '</button></td>';
+    }
+    h += `<td class="total">${out || ''}</td></tr>`;
+  }
+  h += '</tbody><tfoot><tr><th scope="row" class="row-head" title="Data entities received">In</th>';
+  for (const a of apps) h += `<td class="total">${inTotals.get(a.id) || ''}</td>`;
+  h += `<td class="total"><b>${state.flows.length || ''}</b></td></tr></tfoot>`;
+  $('#matrix').innerHTML = h;
+}
+
+/* ---------- Rendering: chord diagram ---------- */
+
+const CH = { r: 225, ring: 16, gap: 6, head: 12, label: 10 };
+const P = (rad, a) => `${(rad * Math.sin(a)).toFixed(2)},${(-rad * Math.cos(a)).toFixed(2)}`;
+
+function arcPath(a0, a1, r0, r1) {
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${P(r1, a0)}A${r1},${r1} 0 ${large} 1 ${P(r1, a1)}L${P(r0, a1)}A${r0},${r0} 0 ${large} 0 ${P(r0, a0)}Z`;
+}
+function ribbonPath(s0, s1, t0, t1, r) {
+  const head = Math.min(CH.head, r * Math.max(0.0001, t1 - t0) * 2 + 4);
+  const rt = r - head;
+  const tm = (t0 + t1) / 2;
+  const large = s1 - s0 > Math.PI ? 1 : 0;
+  return `M${P(r, s0)}A${r},${r} 0 ${large} 1 ${P(r, s1)}Q0,0 ${P(rt, t0)}L${P(r, tm)}L${P(rt, t1)}Q0,0 ${P(r, s0)}Z`;
+}
+
+function chordLayout(apps, W) {
+  const n = apps.length;
+  const tot = apps.map((_, i) => W[i].reduce((x, y) => x + y, 0) + W.reduce((x, row) => x + row[i], 0));
+  const idx = apps.map((_, i) => i).filter((i) => tot[i] > 0);
+  const m = idx.length;
+  if (m < 2) return null;
+  const sum = idx.reduce((x, i) => x + tot[i], 0);
+  const pad = Math.min(0.05, (Math.PI * 2 * 0.2) / m);
+  const k = (Math.PI * 2 - pad * m) / sum;
+  const groups = [];
+  const sub = new Map();
+  let angle = pad / 2;
+  for (let p = 0; p < m; p++) {
+    const i = idx[p];
+    const start = angle;
+    // Counter-clockwise neighbours first, so ribbons leave towards their partner and nest without crossing.
+    for (let s = m - 1; s >= 1; s--) {
+      const j = idx[(p + s) % m];
+      if (W[i][j]) { sub.set(`o${i}_${j}`, [angle, angle + W[i][j] * k]); angle += W[i][j] * k; }
+      if (W[j][i]) { sub.set(`i${j}_${i}`, [angle, angle + W[j][i] * k]); angle += W[j][i] * k; }
+    }
+    groups.push({ i, start, end: angle, total: tot[i] });
+    angle += pad;
+  }
+  const ribbons = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    if (i === j || !W[i][j]) continue;
+    ribbons.push({ i, j, value: W[i][j], s: sub.get(`o${i}_${j}`), t: sub.get(`i${i}_${j}`) });
+  }
+  ribbons.sort((a, b) => b.value - a.value); // draw big ones first so thin ribbons stay hoverable on top
+  return { groups, ribbons, unconnected: apps.filter((_, i) => !tot[i]) };
+}
+
+let chordData = null;
+
+function renderChord() {
+  renderStats($('#statsChord'));
+  const by = prefs.weightBy;
+  $('#weightBy').value = by;
+  const apps = state.applications;
+  const pairs = pairMap();
+  const W = apps.map((s) => apps.map((t) => (s.id === t.id ? 0 : weightOf(pairs.get(pairKey(s.id, t.id)) ?? [], by))));
+  const layout = chordLayout(apps, W);
+  const svg = $('#chord');
+  const cm = colorModel();
+  const col = resolvedColors();
+  const colorOf = (a) => col.series[cm.slotFor(a)];
+
+  [...svg.children].forEach((c) => { if (c.tagName !== 'title') c.remove(); });
+  $('#chordEmpty').hidden = !!layout;
+  svg.style.display = layout ? '' : 'none';
+
+  const legend = $('#chordLegend');
+  legend.hidden = !layout || cm.mode !== 'category';
+  legend.innerHTML = cm.legend.map((l) => `<span><i style="background:${slotVar(l.slot)}"></i>${esc(l.label)}</span>`).join('');
+
+  chordData = { apps, W, pairs, layout, by };
+  renderRanking(apps, W, cm);
+  if (!layout) return;
+
+  const { r, ring, gap } = CH;
+  let out = '<g class="ribbons">';
+  layout.ribbons.forEach((rb, n) => {
+    out += `<path class="ribbon" data-r="${n}" data-i="${rb.i}" data-j="${rb.j}" d="${ribbonPath(rb.s[0], rb.s[1], rb.t[0], rb.t[1], r)}" fill="${colorOf(apps[rb.i])}" fill-opacity="0.72" stroke="${col.surface}" stroke-width="0.75"/>`;
+  });
+  out += '</g><g class="groups">';
+  for (const g of layout.groups) {
+    const a = apps[g.i];
+    const mid = (g.start + g.end) / 2;
+    const deg = (mid * 180) / Math.PI - 90;
+    const flip = mid > Math.PI;
+    const name = a.name.length > 20 ? `${a.name.slice(0, 19)}…` : a.name;
+    out += `<g class="grp" data-g="${g.i}">
+      <path d="${arcPath(g.start, g.end, r + gap, r + gap + ring)}" fill="${colorOf(a)}" stroke="${col.surface}" stroke-width="1.5"/>
+      <text transform="rotate(${deg.toFixed(2)}) translate(${r + gap + ring + CH.label},0)${flip ? ' rotate(180)' : ''}" text-anchor="${flip ? 'end' : 'start'}" dominant-baseline="middle" font-size="16" fill="${col.text}"><tspan>${esc(name)}</tspan><tspan fill="${col.text2}" font-size="14"> ${g.total}</tspan></text>
+    </g>`;
+  }
+  out += '</g>';
+  svg.insertAdjacentHTML('beforeend', out);
+}
+
+function renderRanking(apps, W, cm) {
+  const rows = apps.map((a, i) => {
+    const outW = W[i].reduce((x, y) => x + y, 0);
+    const inW = W.reduce((x, row) => x + row[i], 0);
+    const partners = apps.filter((_, j) => j !== i && (W[i][j] || W[j][i])).length;
+    return { a, i, outW, inW, total: outW + inW, partners };
+  }).sort((x, y) => y.total - x.total || y.partners - x.partners);
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  const unit = { entities: 'entities', fields: 'fields', connections: 'connections' }[prefs.weightBy];
+  $('#ranking').innerHTML = `<thead><tr><th scope="col">Application</th><th scope="col" title="Applications it exchanges data with">Partners</th><th scope="col" title="Outgoing ${unit}">Out</th><th scope="col" title="Incoming ${unit}">In</th><th scope="col">Total</th></tr></thead><tbody>` +
+    rows.map((r) => `<tr data-i="${r.i}"><td><span class="name"><i style="background:${slotVar(cm.slotFor(r.a))}"></i>${esc(r.a.name)}</span><div class="bar"><span style="width:${(100 * r.total) / max}%"></span></div></td><td>${r.partners}</td><td>${r.outW}</td><td>${r.inW}</td><td><b>${r.total}</b></td></tr>`).join('') +
+    '</tbody>';
+}
+
+function setChordFocus(i) {
+  const svg = $('#chord');
+  svg.classList.toggle('focus', i != null);
+  $$('.grp', svg).forEach((g) => g.classList.toggle('on', i != null && Number(g.dataset.g) === i));
+  $$('.ribbon', svg).forEach((p) => p.classList.toggle('on', i != null && (Number(p.dataset.i) === i || Number(p.dataset.j) === i)));
+  $$('#ranking tbody tr').forEach((tr) => tr.classList.toggle('on', i != null && Number(tr.dataset.i) === i));
+}
+function setRibbonFocus(el) {
+  const svg = $('#chord');
+  svg.classList.add('focus');
+  $$('.grp', svg).forEach((g) => g.classList.toggle('on', g.dataset.g === el.dataset.i || g.dataset.g === el.dataset.j));
+  $$('.ribbon', svg).forEach((p) => p.classList.toggle('on', p === el));
+}
+
+function showTooltip(html, ev) {
+  const tip = $('#tooltip');
+  tip.innerHTML = html;
+  tip.hidden = false;
+  moveTooltip(ev);
+}
+function moveTooltip(ev) {
+  const tip = $('#tooltip');
+  if (tip.hidden) return;
+  const pad = 14;
+  const { width, height } = tip.getBoundingClientRect();
+  let x = ev.clientX + pad;
+  let y = ev.clientY + pad;
+  if (x + width > innerWidth - 8) x = ev.clientX - width - pad;
+  if (y + height > innerHeight - 8) y = ev.clientY - height - pad;
+  tip.style.left = `${Math.max(8, x)}px`;
+  tip.style.top = `${Math.max(8, y)}px`;
+}
+function hideTooltip() { $('#tooltip').hidden = true; }
+
+function groupTooltip(i) {
+  const { apps, W } = chordData;
+  const a = apps[i];
+  const outs = apps.map((b, j) => [b, W[i][j]]).filter(([, w]) => w).sort((x, y) => y[1] - x[1]);
+  const ins = apps.map((b, j) => [b, W[j][i]]).filter(([, w]) => w).sort((x, y) => y[1] - x[1]);
+  const li = (arr) => arr.slice(0, 6).map(([b, w]) => `<li>${esc(b.name)} (${w})</li>`).join('') + (arr.length > 6 ? `<li>+${arr.length - 6} more</li>` : '');
+  return `<b>${esc(a.name)}</b>${a.category ? `<span class="muted">${esc(a.category)}</span>` : ''}
+    ${outs.length ? `<div>Sends to:</div><ul>${li(outs)}</ul>` : ''}
+    ${ins.length ? `<div>Receives from:</div><ul>${li(ins)}</ul>` : ''}`;
+}
+function ribbonTooltip(i, j) {
+  const { apps, pairs } = chordData;
+  const fl = pairs.get(pairKey(apps[i].id, apps[j].id)) ?? [];
+  return `<b>${esc(apps[i].name)} → ${esc(apps[j].name)}</b><span class="muted">${fl.length} data entit${fl.length === 1 ? 'y' : 'ies'}, ${fl.reduce((n, f) => n + f.fieldMappings.length, 0)} field mappings</span>
+    <ul>${fl.slice(0, 8).map((f) => `<li>${esc(f.label)}${pairDiffersFromLabel(f) ? ` <span class="muted">(${esc(entityPair(f))})</span>` : ''}${f.fieldMappings.length ? ` <span class="muted">(${f.fieldMappings.length} fields)</span>` : ''}</li>`).join('')}${fl.length > 8 ? `<li>+${fl.length - 8} more</li>` : ''}</ul>`;
+}
+
+/* ---------- Rendering: flat list ---------- */
+
+function renderList() {
+  const q = $('#flowSearch').value.trim().toLowerCase();
+  const order = new Map(state.applications.map((a, i) => [a.id, i]));
+  const rows = [...state.flows]
+    .sort((x, y) => order.get(x.source) - order.get(y.source) || order.get(x.target) - order.get(y.target))
+    .map((f) => ({ f, s: appById(f.source), t: appById(f.target) }))
+    .filter(({ f, s, t }) => !q || [f.label, s.name, t.name, s.category, t.category, f.sourceEntity, f.targetEntity, f.frequency, f.notes, ...f.fieldMappings.flatMap((m) => [m.source, m.target])]
+      .some((v) => v && v.toLowerCase().includes(q)));
+  $('#flowCount').textContent = `${rows.length} of ${state.flows.length} data entities`;
+  $('#flowTable').innerHTML = `<thead><tr><th scope="col">Label</th><th scope="col">Source</th><th scope="col">Source entity</th><th scope="col" aria-label="to"></th><th scope="col">Destination</th><th scope="col">Destination entity</th><th scope="col">Fields</th><th scope="col">Frequency</th></tr></thead><tbody>` +
+    (rows.length ? rows.map(({ f, s, t }) => `<tr data-flow="${esc(f.id)}" tabindex="0">
+      <td><b>${esc(f.label)}</b></td>
+      <td>${esc(s.name)}</td><td>${esc(f.sourceEntity)}</td><td class="arrow">→</td>
+      <td>${esc(t.name)}</td><td>${esc(f.targetEntity)}</td>
+      <td>${f.fieldMappings.length || ''}</td><td>${esc(f.frequency)}</td></tr>`).join('')
+      : `<tr><td colspan="8" class="muted">${state.flows.length ? 'No matches.' : 'No data flows yet. Click an intersection in the matrix to add one.'}</td></tr>`) +
+    '</tbody>';
+}
+
+function renderAll() {
+  renderMeta();
+  renderApps();
+  renderMatrix();
+  if (prefs.tab === 'chord') renderChord();
+  if (prefs.tab === 'list') renderList();
+  save();
+}
+
+/* ---------- Tabs & theme ---------- */
+
+function showTab(tab) {
+  prefs.tab = tab;
+  savePrefs();
+  $$('.tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  $$('main > section').forEach((s) => { s.hidden = s.id !== `tab-${tab}`; });
+  hideTooltip();
+  if (tab === 'chord') renderChord();
+  if (tab === 'list') renderList();
+}
+function applyTheme() {
+  if (prefs.theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = prefs.theme;
+  $('#btnTheme').title = `Theme: ${prefs.theme}`;
+  if (prefs.tab === 'chord') renderChord();
+}
+
+/* ---------- Cell dialog ---------- */
+
+const dlg = { s: null, t: null, editing: null };
+
+function entityNamesFor(appId) {
+  const names = new Set();
+  for (const f of state.flows) {
+    if (f.source === appId && f.sourceEntity) names.add(f.sourceEntity);
+    if (f.target === appId && (f.targetEntity || f.sourceEntity)) names.add(f.targetEntity || f.sourceEntity);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+// What an app calls the data behind a label, based on earlier flows (e.g. label "Order" is "Sales Order" in the ERP).
+function knownEntity(appId, label, exceptId = null) {
+  const l = label.trim().toLowerCase();
+  if (!l) return '';
+  for (const f of state.flows) {
+    if (f.id === exceptId || f.label.toLowerCase() !== l) continue;
+    if (f.source === appId) return f.sourceEntity;
+    if (f.target === appId) return f.targetEntity;
+  }
+  return label.trim();
+}
+function prefillEntities() {
+  const el = $('#mappingForm').elements;
+  for (const [name, appId] of [['sourceEntity', dlg.s], ['targetEntity', dlg.t]]) {
+    if (el[name].dataset.auto === '0') continue;
+    el[name].value = knownEntity(appId, el.label.value, dlg.editing);
+    el[name].dataset.auto = '1';
+  }
+}
+function refreshSuggestions() {
+  const labels = [...new Set(state.flows.map((f) => f.label))].sort((a, b) => a.localeCompare(b));
+  $('#labelList').innerHTML = labels.map((n) => `<option value="${esc(n)}">`).join('');
+  $('#srcEntityList').innerHTML = entityNamesFor(dlg.s).map((n) => `<option value="${esc(n)}">`).join('');
+  $('#tgtEntityList').innerHTML = entityNamesFor(dlg.t).map((n) => `<option value="${esc(n)}">`).join('');
+}
+
+function parseFields(text) {
+  return text.split('\n')
+    .map((line) => line.replace(/\r/g, ''))
+    .filter((line) => line.trim())
+    .map((line) => {
+      const parts = line.includes('\t') ? line.split('\t') : line.split(/\s*(?:->|=>|→)\s*/);
+      return { source: (parts[0] ?? '').trim(), target: parts.slice(1).join(' ').trim() };
+    })
+    .filter((m) => m.source || m.target);
+}
+const fieldsToText = (arr) => arr.map((m) => (m.target ? `${m.source ? `${m.source} ` : ''}-> ${m.target}` : m.source)).join('\n');
+
+function openCell(s, t, editId = null) {
+  dlg.s = s; dlg.t = t; dlg.editing = null;
+  const sa = appById(s); const ta = appById(t);
+  $('#cellTitle').innerHTML = `${esc(sa.name)}<span class="arrow">→</span>${esc(ta.name)}`;
+  $$('[data-src-name]').forEach((e) => { e.textContent = sa.name; });
+  $$('[data-tgt-name]').forEach((e) => { e.textContent = ta.name; });
+  refreshSuggestions();
+  resetMappingForm();
+  renderMappingList();
+  const d = $('#cellDialog');
+  if (!d.open) d.showModal();
+  if (editId) startEdit(editId);
+  else $('#mappingForm [name="label"]').focus();
+}
+
+function renderMappingList() {
+  const fl = state.flows.filter((f) => f.source === dlg.s && f.target === dlg.t);
+  $('#mappingList').innerHTML = fl.map((f) => `<li data-flow="${esc(f.id)}" class="${dlg.editing === f.id ? 'editing' : ''}">
+    <div class="m-head">
+      <span class="lbl">${esc(f.label)}</span>
+      ${pairDiffersFromLabel(f) ? `<span class="ents">${esc(f.sourceEntity)} <span class="arrow">→</span> ${esc(f.targetEntity)}</span>` : ''}
+      <span class="tags">${f.frequency ? `<span class="tag">${esc(f.frequency)}</span>` : ''}</span>
+      <span class="m-actions">
+        <button type="button" class="icon" data-edit>Edit</button>
+        <button type="button" class="icon danger" data-del aria-label="Delete ${esc(f.label)}">Delete</button>
+      </span>
+    </div>
+    ${f.notes ? `<p class="m-notes">${esc(f.notes)}</p>` : ''}
+    ${f.fieldMappings.length ? `<details class="m-fields"><summary>${f.fieldMappings.length} field mapping${f.fieldMappings.length === 1 ? '' : 's'}</summary>
+      <table><thead><tr><th scope="col">${esc(appById(f.source).name)}</th><th scope="col">${esc(appById(f.target).name)}</th></tr></thead><tbody>
+      ${f.fieldMappings.map((m) => `<tr><td>${esc(m.source) || '–'}</td><td>${esc(m.target) || '–'}</td></tr>`).join('')}</tbody></table></details>` : ''}
+  </li>`).join('');
+}
+
+function fillSelect(sel, options, value) {
+  const opts = options.includes(value) || !value ? options : [...options, value];
+  sel.innerHTML = opts.map((o) => `<option value="${esc(o)}"${o === value ? ' selected' : ''}>${o ? esc(o) : '—'}</option>`).join('');
+}
+function resetMappingForm() {
+  const form = $('#mappingForm');
+  form.reset();
+  fillSelect(form.elements.frequency, FREQUENCIES, '');
+  form.elements.sourceEntity.dataset.auto = '1';
+  form.elements.targetEntity.dataset.auto = '1';
+  dlg.editing = null;
+  $('#mappingFormTitle').textContent = 'Add data entity';
+  $('#mappingSubmit').textContent = 'Add entity';
+  $('#mappingCancel').hidden = true;
+}
+function startEdit(id) {
+  const f = state.flows.find((x) => x.id === id);
+  if (!f) return;
+  const form = $('#mappingForm');
+  dlg.editing = id;
+  form.elements.label.value = f.label;
+  form.elements.sourceEntity.value = f.sourceEntity;
+  form.elements.targetEntity.value = f.targetEntity;
+  form.elements.sourceEntity.dataset.auto = f.sourceEntity === knownEntity(f.source, f.label, f.id) ? '1' : '0';
+  form.elements.targetEntity.dataset.auto = f.targetEntity === knownEntity(f.target, f.label, f.id) ? '1' : '0';
+  form.elements.fields.value = fieldsToText(f.fieldMappings);
+  fillSelect(form.elements.frequency, FREQUENCIES, f.frequency);
+  form.elements.notes.value = f.notes;
+  $('#mappingFormTitle').textContent = 'Edit data entity';
+  $('#mappingSubmit').textContent = 'Save changes';
+  $('#mappingCancel').hidden = false;
+  renderMappingList();
+  form.elements.label.focus();
+}
+
+/* ---------- Import / export ---------- */
+
+function slug() {
+  const base = [state.workshop.client, state.workshop.name].filter(Boolean).join(' ') || 'integration-matrix';
+  return base.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').slice(0, 60) || 'integration-matrix';
+}
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function toast(msg) {
+  const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: msg, role: 'status' });
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+function exportJSON() {
+  const data = { ...state, exportedAt: new Date().toISOString() };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `${slug()}.json`);
+}
+
+function exportArchiMate() {
+  const xid = (s) => `id-${String(s).replace(/[^A-Za-z0-9_.-]/g, '_')}`;
+  const nm = (s) => `<name xml:lang="en">${esc(s)}</name>`;
+  const elements = [];
+  const relationships = [];
+  for (const a of state.applications) {
+    elements.push(`    <element identifier="${xid(a.id)}" xsi:type="ApplicationComponent">${nm(a.name)}${a.notes ? `<documentation xml:lang="en">${esc(a.notes)}</documentation>` : ''}</element>`);
+  }
+  const dataObjects = new Map(); // appId + entity name -> identifier
+  const dataObject = (appId, entity) => {
+    const k = `${appId}\u0000${entity}`;
+    if (!dataObjects.has(k)) {
+      const id = `id-do-${uid()}`;
+      dataObjects.set(k, id);
+      elements.push(`    <element identifier="${id}" xsi:type="DataObject">${nm(`${appById(appId).name}: ${entity}`)}</element>`);
+      relationships.push(`    <relationship identifier="id-acc-${uid()}" source="${xid(appId)}" target="${id}" xsi:type="Access" accessType="ReadWrite"/>`);
+    }
+    return dataObjects.get(k);
+  };
+  for (const f of state.flows) {
+    dataObject(f.source, f.sourceEntity);
+    dataObject(f.target, f.targetEntity);
+    const doc = [
+      `Entities: ${f.sourceEntity} -> ${f.targetEntity}`, f.frequency && `Frequency: ${f.frequency}`,
+      f.fieldMappings.length && `Fields:\n${f.fieldMappings.map((m) => `  ${m.source || '–'} -> ${m.target || '–'}`).join('\n')}`,
+      f.notes,
+    ].filter(Boolean).join('\n');
+    relationships.push(`    <relationship identifier="${xid(`flow-${f.id}`)}" source="${xid(f.source)}" target="${xid(f.target)}" xsi:type="Flow">${nm(f.label)}${doc ? `<documentation xml:lang="en">${esc(doc)}</documentation>` : ''}</relationship>`);
+  }
+  const title = state.workshop.name || 'Integration matrix';
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Model.xsd" identifier="id-model-${uid()}">
+  ${nm(title)}
+  <documentation xml:lang="en">${esc([state.workshop.client && `Client: ${state.workshop.client}`, state.workshop.date && `Date: ${state.workshop.date}`, 'Generated by Integration Matrix'].filter(Boolean).join('\n'))}</documentation>
+  <elements>
+${elements.join('\n')}
+  </elements>
+${relationships.length ? `  <relationships>\n${relationships.join('\n')}\n  </relationships>\n` : ''}</model>
+`;
+  download(new Blob([xml], { type: 'application/xml' }), `${slug()}.archimate.xml`);
+}
+
+function exportChord(type) {
+  if (!chordData?.layout) { toast('Nothing to export yet.'); return; }
+  const col = resolvedColors();
+  const clone = $('#chord').cloneNode(true);
+  clone.removeAttribute('class');
+  clone.removeAttribute('style');
+  $$('.on', clone).forEach((e) => e.classList.remove('on'));
+  clone.setAttribute('xmlns', SVG_NS);
+  clone.setAttribute('width', '1680');
+  clone.setAttribute('height', '1680');
+  const bg = document.createElementNS(SVG_NS, 'rect');
+  Object.entries({ x: -420, y: -420, width: 840, height: 840, fill: col.surface }).forEach(([k, v]) => bg.setAttribute(k, v));
+  clone.insertBefore(bg, clone.firstChild);
+  if (state.workshop.name || state.workshop.client) {
+    const t = document.createElementNS(SVG_NS, 'text');
+    Object.entries({ x: -404, y: -398, 'font-size': 15, 'font-weight': 600, fill: col.text }).forEach(([k, v]) => t.setAttribute(k, v));
+    t.textContent = [state.workshop.client, state.workshop.name].filter(Boolean).join(' · ');
+    clone.append(t);
+  }
+  const xml = new XMLSerializer().serializeToString(clone);
+  if (type === 'svg') { download(new Blob([xml], { type: 'image/svg+xml' }), `${slug()}-chord.svg`); return; }
+  const img = new Image();
+  img.onload = () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1680, height: 1680 });
+    canvas.getContext('2d').drawImage(img, 0, 0, 1680, 1680);
+    canvas.toBlob((b) => download(b, `${slug()}-chord.png`), 'image/png');
+  };
+  img.onerror = () => toast('PNG export failed; try SVG instead.');
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+}
+
+const hasData = () => state.applications.length > 0 || state.flows.length > 0;
+
+async function importFile(file) {
+  if (!file) return;
+  try {
+    const data = normalize(JSON.parse(await file.text()));
+    if (hasData() && !confirm(`Replace the current workshop with "${data.workshop.name || file.name}"?\n\nExport first if you want to keep the current one.`)) return;
+    state = data;
+    renderAll();
+    toast(`Imported ${data.applications.length} applications and ${data.flows.length} data entities.`);
+  } catch (e) {
+    alert(`Could not import ${file.name}:\n${e.message}`);
+  }
+}
+
+/* ---------- Example workshop ---------- */
+
+function exampleWorkshop() {
+  const apps = [
+    ['shop', 'Shopify Plus', 'Commerce'], ['pim', 'Akeneo', 'PIM'], ['erp', 'NetSuite', 'ERP'],
+    ['crm', 'Salesforce', 'CRM'], ['mkt', 'Klaviyo', 'Marketing'], ['svc', 'Zendesk', 'Service'],
+    ['wms', 'Warehouse WMS', 'Logistics'], ['psp', 'Stripe', 'Payments'],
+  ].map(([id, name, category]) => ({ id, name, category, notes: '' }));
+  const F = (source, target, sourceEntity, targetEntity, fields, frequency, notes = '', label = sourceEntity) => ({
+    id: uid(), source, target, label, sourceEntity, targetEntity, frequency, notes,
+    fieldMappings: parseFields(fields.join('\n')),
+  });
+  const RT = FREQUENCIES[1]; const NRT = FREQUENCIES[2]; const BATCH = FREQUENCIES[3];
+  return normalize({
+    format: FORMAT, version: FORMAT_VERSION,
+    workshop: { name: 'Example – omnichannel landscape', client: 'Demo Retail', date: new Date().toISOString().slice(0, 10), notes: '' },
+    applications: apps,
+    flows: [
+      F('pim', 'shop', 'Product', 'Product', ['sku -> variants.sku', 'name -> title', 'description -> body_html', 'brand -> vendor', 'images -> media'], NRT),
+      F('pim', 'shop', 'Category', 'Collection', ['code -> handle', 'label -> title'], BATCH),
+      F('erp', 'pim', 'Item', 'Product', ['itemid -> sku', 'upccode -> ean', 'displayname -> name'], BATCH, 'ERP is master for SKU creation.', 'Product'),
+      F('erp', 'shop', 'Inventory level', 'InventoryLevel', ['item.itemid -> sku', 'quantityavailable -> available', 'location -> location_id'], NRT, '', 'Stock level'),
+      F('erp', 'shop', 'Price level', 'Price list', ['item -> sku', 'unitprice -> price', 'currency -> currency'], BATCH),
+      F('shop', 'erp', 'Order', 'Sales Order', ['name -> otherrefnum', 'email -> entity.email', 'line_items.sku -> item.itemid', 'line_items.quantity -> item.quantity', 'total_price -> total', 'shipping_address -> shipaddress'], NRT),
+      F('shop', 'erp', 'Customer', 'Customer', ['email -> email', 'first_name -> firstname', 'last_name -> lastname'], NRT),
+      F('shop', 'erp', 'Refund', 'Credit Memo', ['order_id -> createdfrom', 'amount -> total'], NRT),
+      F('shop', 'mkt', 'Customer', 'Profile', ['email -> email', 'accepts_marketing -> consent'], RT),
+      F('shop', 'mkt', 'Order', 'Placed Order event', [], RT, '', 'Order'),
+      F('shop', 'mkt', 'Checkout', 'Started Checkout event', [], RT),
+      F('shop', 'crm', 'Customer', 'Contact', ['email -> Email', 'first_name -> FirstName', 'last_name -> LastName', 'phone -> Phone'], NRT),
+      F('shop', 'crm', 'Order', 'Order', ['name -> OrderNumber', 'total_price -> TotalAmount'], NRT),
+      F('crm', 'mkt', 'Contact', 'Profile', ['Email -> email', 'Segment__c -> properties.segment'], BATCH),
+      F('mkt', 'crm', 'Email engagement', 'Activity', ['metric -> Subject', 'timestamp -> ActivityDate'], BATCH),
+      F('shop', 'wms', 'Order', 'Outbound shipment', ['name -> order_ref', 'line_items -> lines', 'shipping_address -> ship_to'], NRT),
+      F('wms', 'shop', 'Shipment', 'Fulfillment', ['order_ref -> order_id', 'tracking_number -> tracking_number', 'carrier -> tracking_company'], NRT),
+      F('wms', 'erp', 'Stock adjustment', 'Inventory Adjustment', ['sku -> item', 'delta -> adjustqtyby'], BATCH, '', 'Stock level'),
+      F('wms', 'erp', 'Goods receipt', 'Item Receipt', ['asn_ref -> createdfrom', 'lines -> item'], BATCH),
+      F('erp', 'wms', 'Purchase Order', 'Inbound ASN', ['tranid -> asn_ref', 'item -> lines'], BATCH),
+      F('erp', 'wms', 'Item', 'SKU master', ['itemid -> sku', 'weight -> weight'], BATCH, '', 'Product'),
+      F('psp', 'erp', 'Payout', 'Deposit', ['id -> memo', 'amount -> payment', 'arrival_date -> trandate'], BATCH),
+      F('psp', 'shop', 'Payment', 'Transaction', [], RT),
+      F('shop', 'svc', 'Customer', 'User', ['email -> email'], RT),
+      F('shop', 'svc', 'Order', 'Order (sidebar app)', [], RT),
+      F('svc', 'crm', 'Ticket', 'Case', ['subject -> Subject', 'requester.email -> ContactEmail', 'status -> Status'], NRT),
+    ],
+  });
+}
+
+/* ---------- Events ---------- */
+
+$('.tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (b) showTab(b.dataset.tab);
+});
+
+for (const [id, key] of [['#wsName', 'name'], ['#wsClient', 'client'], ['#wsDate', 'date']]) {
+  $(id).addEventListener('input', (e) => {
+    state.workshop[key] = e.target.value;
+    document.title = state.workshop.name ? `${state.workshop.name} · Integration Matrix` : 'Integration Matrix';
+    save();
+  });
+}
+
+$('#addAppForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const name = form.elements.name.value.trim();
+  if (!name) return;
+  if (state.applications.some((a) => a.name.toLowerCase() === name.toLowerCase()) && !confirm(`"${name}" is already in the list. Add it anyway?`)) return;
+  state.applications.push({ id: uid(), name, category: form.elements.category.value.trim(), notes: '' });
+  form.elements.name.value = '';
+  form.elements.category.value = '';
+  renderAll();
+  form.elements.name.focus();
+});
+
+$('#appList').addEventListener('change', (e) => {
+  const li = e.target.closest('li[data-id]');
+  const app = li && appById(li.dataset.id);
+  if (!app) return;
+  if (e.target.classList.contains('app-name')) app.name = e.target.value.trim() || app.name;
+  if (e.target.classList.contains('app-cat')) app.category = e.target.value.trim();
+  renderAll();
+});
+$('#appList').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('input')) e.target.blur();
+});
+$('#appList').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-id]');
+  if (!li) return;
+  const i = state.applications.findIndex((a) => a.id === li.dataset.id);
+  const app = state.applications[i];
+  const move = e.target.closest('[data-move]');
+  if (move) {
+    const j = i + Number(move.dataset.move);
+    if (j < 0 || j >= state.applications.length) return;
+    [state.applications[i], state.applications[j]] = [state.applications[j], state.applications[i]];
+    renderAll();
+    $(`#appList li:nth-child(${j + 1}) [data-move="${move.dataset.move}"]`)?.focus();
+    return;
+  }
+  if (e.target.closest('[data-delete]')) {
+    const n = state.flows.filter((f) => f.source === app.id || f.target === app.id).length;
+    if (!confirm(`Delete "${app.name}"${n ? ` and its ${n} data entit${n === 1 ? 'y' : 'ies'}` : ''}?`)) return;
+    state.applications.splice(i, 1);
+    state.flows = state.flows.filter((f) => f.source !== app.id && f.target !== app.id);
+    renderAll();
+  }
+});
+
+$('#matrix').addEventListener('click', (e) => {
+  const b = e.target.closest('.cell-btn');
+  if (b) openCell(b.dataset.s, b.dataset.t);
+});
+
+$('#cellDialog').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget || e.target.closest('[data-close]')) { e.currentTarget.close(); return; }
+  const li = e.target.closest('#mappingList li[data-flow]');
+  if (!li) return;
+  if (e.target.closest('[data-edit]')) startEdit(li.dataset.flow);
+  if (e.target.closest('[data-del]')) {
+    const f = state.flows.find((x) => x.id === li.dataset.flow);
+    if (!confirm(`Delete "${f.label}"?`)) return;
+    state.flows = state.flows.filter((x) => x.id !== f.id);
+    if (dlg.editing === f.id) resetMappingForm();
+    renderMappingList();
+    renderAll();
+  }
+});
+$('#cellDialog').addEventListener('close', () => {
+  resetMappingForm();
+  $(`.cell-btn[data-s="${CSS.escape(dlg.s ?? '')}"][data-t="${CSS.escape(dlg.t ?? '')}"]`)?.focus();
+});
+$('#mappingForm').addEventListener('input', (e) => {
+  const name = e.target.name;
+  if (name === 'label') prefillEntities();
+  if (name === 'sourceEntity' || name === 'targetEntity') e.target.dataset.auto = e.target.value.trim() ? '0' : '1';
+});
+$('#mappingCancel').addEventListener('click', () => { resetMappingForm(); renderMappingList(); });
+
+$('#mappingForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const el = e.target.elements;
+  const label = el.label.value.trim();
+  if (!label) { el.label.focus(); return; }
+  const data = {
+    label,
+    sourceEntity: el.sourceEntity.value.trim() || label,
+    targetEntity: el.targetEntity.value.trim() || label,
+    fieldMappings: parseFields(el.fields.value),
+    frequency: el.frequency.value,
+    notes: el.notes.value.trim(),
+  };
+  if (dlg.editing) {
+    Object.assign(state.flows.find((f) => f.id === dlg.editing), data);
+  } else {
+    state.flows.push({ id: uid(), source: dlg.s, target: dlg.t, ...data });
+  }
+  const wasEditing = !!dlg.editing;
+  resetMappingForm();
+  if (!wasEditing) fillSelect(el.frequency, FREQUENCIES, data.frequency); // entities in one cell usually share a frequency
+  refreshSuggestions();
+  renderMappingList();
+  renderAll();
+  el.label.focus();
+});
+
+$('#flowSearch').addEventListener('input', renderList);
+$('#flowTable').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-flow]');
+  const f = tr && state.flows.find((x) => x.id === tr.dataset.flow);
+  if (f) openCell(f.source, f.target, f.id);
+});
+$('#flowTable').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('tr[data-flow]')) e.target.click();
+});
+
+$('#weightBy').addEventListener('change', (e) => { prefs.weightBy = e.target.value; savePrefs(); renderChord(); });
+$('.chord-controls').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-chord-export]');
+  if (b) exportChord(b.dataset.chordExport);
+});
+const chordSvg = $('#chord');
+chordSvg.addEventListener('pointerover', (e) => {
+  const g = e.target.closest('.grp');
+  const r = e.target.closest('.ribbon');
+  if (g) { setChordFocus(Number(g.dataset.g)); showTooltip(groupTooltip(Number(g.dataset.g)), e); }
+  else if (r) { setRibbonFocus(r); showTooltip(ribbonTooltip(Number(r.dataset.i), Number(r.dataset.j)), e); }
+});
+chordSvg.addEventListener('pointermove', moveTooltip);
+chordSvg.addEventListener('pointerleave', () => { setChordFocus(null); hideTooltip(); });
+chordSvg.addEventListener('pointerout', (e) => {
+  if (!e.relatedTarget || !chordSvg.contains(e.relatedTarget) || !e.relatedTarget.closest('.grp, .ribbon')) { setChordFocus(null); hideTooltip(); }
+});
+$('#ranking').addEventListener('pointerover', (e) => {
+  const tr = e.target.closest('tr[data-i]');
+  if (tr) setChordFocus(Number(tr.dataset.i));
+});
+$('#ranking').addEventListener('pointerleave', () => setChordFocus(null));
+
+$('#btnNew').addEventListener('click', () => {
+  if (hasData() && !confirm('Start a new, empty workshop?\n\nThe current one is replaced. Export it first if you want to keep it.')) return;
+  state = emptyState();
+  renderAll();
+  showTab('matrix');
+  $('#wsName').focus();
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-load-example]')) {
+    if (hasData() && !confirm('Replace the current workshop with the example?')) return;
+    state = exampleWorkshop();
+    renderAll();
+  }
+});
+$('#btnImport').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', async (e) => {
+  await importFile(e.target.files[0]);
+  e.target.value = '';
+});
+$('#exportMenu').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-export]');
+  if (!b) return;
+  $('#exportMenu').open = false;
+  ({ json: exportJSON, archimate: exportArchiMate })[b.dataset.export]();
+});
+document.addEventListener('click', (e) => {
+  const menu = $('#exportMenu');
+  if (menu.open && !menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#exportMenu').open) $('#exportMenu').open = false;
+});
+
+// Drag & drop import
+let dragDepth = 0;
+document.addEventListener('dragenter', (e) => {
+  if (![...(e.dataTransfer?.types ?? [])].includes('Files')) return;
+  dragDepth++;
+  document.body.classList.add('dropzone');
+});
+document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dropzone'); } });
+document.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types ?? [])].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', (e) => {
+  if (!e.dataTransfer?.files?.length) return;
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove('dropzone');
+  importFile(e.dataTransfer.files[0]);
+});
+
+$('#btnTheme').addEventListener('click', () => {
+  prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[prefs.theme] ?? 'auto';
+  savePrefs();
+  applyTheme();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (prefs.tab === 'chord') renderChord(); });
+
+/* ---------- Boot ---------- */
+applyTheme();
+renderAll();
+showTab(['matrix', 'chord', 'list'].includes(prefs.tab) ? prefs.tab : 'matrix');
+$('#saveState').textContent = hasData() ? 'Restored from this browser' : '';
+</script>
+</body>
+</html>
